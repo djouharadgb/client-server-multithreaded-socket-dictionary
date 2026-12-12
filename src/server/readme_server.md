@@ -1,75 +1,401 @@
-# Partie serveur (Djouhara)
+## 1. Présentation
 
-## Fichiers
+Cette partie du projet consiste à développer un serveur TCP multiclient
+en Java permettant à plusieurs clients de consulter et de modifier un
+dictionnaire partagé.
 
+Le serveur reçoit les requêtes des clients, interprète les commandes
+envoyées, exécute les opérations correspondantes sur le dictionnaire et
+retourne une réponse selon le protocole de communication défini.
+
+L'architecture repose sur une approche multithreadée utilisant un pool
+de threads (`ExecutorService`) afin de gérer plusieurs connexions
+simultanément.
+
+## 2. Architecture de la partie serveur
+
+La partie serveur est organisée autour de trois classes principales :
+
+``` text
+src/
+└── server/
+    ├── ServerConfig.java
+    ├── DictionaryServer.java
+    └── ClientHandler.java
 ```
-src/server/ServerConfig.java      port, taille du pool, fichier dictionnaire (avec valeurs par défaut)
-src/server/DictionaryServer.java  main + ServerSocket + pool de threads + arrêt propre
-src/server/ClientHandler.java     Runnable : gère un client dans un thread du pool
-stubs/                            STUBS TEMPORAIRES de dictionary/ et protocol/ pour tester seule
+
+### 2.1. `ServerConfig.java`
+
+Cette classe centralise la configuration du serveur.
+
+  ----------------------------------------------------------------------------
+  Paramètre                    Valeur par défaut       Description
+  ---------------------------- ----------------------- -----------------------
+  `DEFAULT_PORT`               `5000`                  Port d'écoute du
+                                                       serveur
+
+  `DEFAULT_POOL_SIZE`          `10`                    Nombre de threads du
+                                                       pool
+
+  `DEFAULT_DICTIONARY_FILE`    `data/dictionary.txt`   Chemin du fichier du
+                                                       dictionnaire
+
+  `CLIENT_TIMEOUT_MS`          5 minutes               Délai maximal
+                                                       d'inactivité d'un
+                                                       client
+
+  `SHUTDOWN_TIMEOUT_SECONDS`   5 secondes              Délai d'attente lors de
+                                                       l'arrêt
+  ----------------------------------------------------------------------------
+
+**Responsabilités :** - Définir les valeurs de configuration par
+défaut. - Valider le numéro de port et la taille du pool. - Récupérer
+les paramètres fournis en ligne de commande. - Fournir des getters pour
+accéder aux paramètres.
+
+La méthode `fromArgs(String[] args)` construit une configuration à
+partir des arguments du programme.
+
+Exemple :
+
+``` bash
+java -cp out server.DictionaryServer 6000 20 data/dictionary.txt
 ```
 
-Dans le dépôt, copier `src/server/` dans `src/server/`. Les stubs ne vont PAS dans le dépôt :
-ils servent seulement tant que les parties d'Amel et Saloua ne sont pas prêtes.
+### 2.2. `DictionaryServer.java`
 
-## Ce que le serveur attend des autres parties
+Cette classe représente le serveur principal. Elle assure la gestion des
+connexions réseau et l'exécution des tâches dans le pool de threads.
 
-À vérifier avec l'équipe (si les noms diffèrent, il suffit d'adapter ClientHandler / DictionaryServer).
+**Responsabilités :** - Charger le dictionnaire au démarrage. - Créer un
+`ServerSocket` sur le port configuré. - Attendre les connexions
+entrantes avec `accept()`. - Attribuer un identifiant à chaque client. -
+Enregistrer les connexions actives. - Créer un `ClientHandler` pour
+chaque client. - Soumettre les tâches au pool de threads. - Gérer
+l'arrêt propre du serveur.
 
-**Amel, package `dictionary`**
-- `Dictionary` : `String lookup(String word)` (null si absent), `boolean add(String word, String def)` (false si déjà présent), `boolean remove(String word)` (false si absent), `int size()`. **Doit être thread-safe** (ConcurrentHashMap ou méthodes synchronized), car tous les threads partagent le même objet.
-- `DictionaryLoader` : `static Dictionary load(String path) throws DictionaryException`
-- `DictionaryException extends Exception`
+#### Gestion multithreadée
 
-**Saloua, package `protocol`**
-- `enum Command { GET, ADD, DELETE, HELP, QUIT }`
-- `CommandParser` : `static Command parseCommand(String line)` (lève IllegalArgumentException si inconnue), `static String[] parseArgs(String line)` (ex. `ADD chat petit animal` donne `["chat", "petit animal"]`)
-- `Response` : `static Response ok(String msg)`, `static Response error(String msg)`, `String toProtocolString()` (une ligne : `OK ...` ou `ERROR ...`)
+Le serveur utilise :
 
-**Sara (client) / Assia (tests)** : connexion TCP sur le port 5000, une requête par ligne, une réponse par ligne, encodage UTF-8. Le serveur envoie d'abord une ligne de bienvenue.
+``` java
+Executors.newFixedThreadPool(
+    config.getPoolSize(),
+    new NamedThreadFactory()
+);
+```
 
-## Compiler et lancer
+Cette méthode crée un pool de threads de taille fixe.
 
-Depuis la racine du projet (là où il y a `src/` et `data/`).
+Chaque nouvelle connexion est représentée par un objet `Socket`, puis
+confiée à un `ClientHandler` exécuté par un thread disponible.
 
-Linux / macOS :
-```bash
+Si tous les threads sont occupés, les nouvelles tâches attendent dans la
+file d'attente du pool. Le thread principal peut ainsi continuer à
+accepter de nouvelles connexions.
+
+#### Gestion des clients
+
+Les sockets des clients connectés sont conservés dans un ensemble
+concurrent :
+
+``` java
+private final Set<Socket> activeClients =
+        ConcurrentHashMap.newKeySet();
+```
+
+Un compteur `AtomicInteger` permet d'attribuer des identifiants aux
+connexions.
+
+#### Arrêt propre
+
+La méthode `stop()` assure : 1. L'arrêt de l'acceptation de nouvelles
+connexions. 2. La fermeture du `ServerSocket`. 3. L'arrêt progressif du
+pool avec `shutdown()`. 4. La fermeture des sockets clients actifs. 5.
+L'attente de la terminaison des threads pendant cinq secondes. 6.
+L'appel à `shutdownNow()` si nécessaire.
+
+Un *Shutdown Hook* permet de déclencher cet arrêt lors de l'interruption
+normale du programme, notamment avec `Ctrl+C`.
+
+### 2.3. `ClientHandler.java`
+
+Cette classe implémente l'interface `Runnable` et représente une tâche
+chargée de gérer un client connecté.
+
+Chaque connexion possède son propre `ClientHandler`, exécuté par un
+thread du pool.
+
+**Responsabilités :** - Gérer les flux d'entrée et de sortie du
+socket. - Envoyer un message de bienvenue au client. - Lire les requêtes
+ligne par ligne. - Analyser les commandes avec `CommandParser`. -
+Exécuter les opérations sur le dictionnaire partagé. - Construire les
+réponses avec la classe `Response`. - Gérer les erreurs de communication
+et de traitement. - Fermer les ressources et signaler la déconnexion du
+client.
+
+#### Commandes prises en charge
+
+  Commande   Syntaxe                    Description
+  ---------- -------------------------- -----------------------------------
+  `GET`      `GET <mot>`                Recherche la définition d'un mot
+  `ADD`      `ADD <mot> <définition>`   Ajoute un nouveau mot
+  `DELETE`   `DELETE <mot>`             Supprime un mot
+  `HELP`     `HELP`                     Affiche les commandes disponibles
+  `QUIT`     `QUIT`                     Termine la connexion du client
+
+La méthode `execute(Command command, String[] args)` utilise une
+structure `switch` pour sélectionner l'opération correspondante.
+
+La méthode `requireArgs()` vérifie que le nombre minimum d'arguments
+requis est fourni.
+
+#### Gestion des erreurs
+
+Les erreurs sont gérées individuellement pour chaque client : - Commande
+inconnue ou arguments manquants : réponse `ERROR`. - Erreur interne
+pendant l'exécution : réponse d'erreur générique. - Déconnexion
+inattendue : fermeture de la connexion concernée. - Inactivité pendant
+cinq minutes : déconnexion automatique.
+
+Le bloc `finally` garantit que le serveur est informé de la déconnexion
+du client.
+
+## 3. Architecture globale et fonctionnement
+
+Le fonctionnement du serveur suit les étapes suivantes :
+
+1.  **Initialisation :** la méthode `main()` récupère la configuration
+    avec `ServerConfig.fromArgs()`.
+2.  **Chargement :** `DictionaryLoader.load()` charge le dictionnaire
+    une seule fois en mémoire.
+3.  **Démarrage :** `DictionaryServer` ouvre un `ServerSocket` sur le
+    port configuré.
+4.  **Connexion :** `accept()` attend une connexion entrante et retourne
+    un socket client.
+5.  **Attribution :** un `ClientHandler` est créé et soumis au pool de
+    threads.
+6.  **Communication :** le handler reçoit les commandes du client.
+7.  **Analyse :** `CommandParser` identifie la commande et ses
+    arguments.
+8.  **Exécution :** les opérations sont effectuées sur l'objet
+    `Dictionary` partagé.
+9.  **Réponse :** `Response` construit une réponse au format du
+    protocole.
+10. **Déconnexion :** le client est déconnecté et son socket est retiré
+    de l'ensemble des connexions actives.
+
+## 4. Communication réseau
+
+La communication entre le client et le serveur repose sur le protocole
+TCP.
+
+Caractéristiques : - **Protocole réseau :** TCP. - **Port par défaut :**
+`5000`. - **Encodage :** UTF-8. - **Format :** une requête par ligne et
+une réponse par ligne. - **Message initial :** le serveur envoie une
+ligne de bienvenue après la connexion.
+
+Les flux `BufferedReader` et `PrintWriter` permettent respectivement de
+recevoir et d'envoyer les messages textuels.
+
+Exemple d'échange :
+
+``` text
+Client  -> GET chat
+Server  -> OK chat : petit animal domestique
+
+Client  -> ADD chien animal fidèle
+Server  -> OK Mot ajouté : chien
+
+Client  -> DELETE chien
+Server  -> OK Mot supprimé : chien
+
+Client  -> QUIT
+Server  -> OK Au revoir
+```
+
+## 5. Gestion de la concurrence
+
+Plusieurs clients peuvent se connecter simultanément au serveur.
+
+Pour assurer le bon fonctionnement de cette architecture :
+
+-   Un pool de threads à taille fixe limite le nombre de tâches
+    exécutées simultanément.
+-   Chaque client est géré par un `ClientHandler` indépendant.
+-   Le même objet `Dictionary` est partagé entre les différents
+    handlers.
+-   L'implémentation de `Dictionary` doit être *thread-safe*, par
+    exemple avec `ConcurrentHashMap` ou des méthodes synchronisées.
+-   L'ensemble des sockets actifs utilise une structure concurrente.
+-   `AtomicInteger` garantit l'attribution correcte des identifiants des
+    clients.
+-   La variable `running` utilise `volatile` pour garantir la visibilité
+    de son état entre les threads.
+
+## 6. Dépendances avec les autres parties du projet
+
+La partie serveur utilise les classes développées dans les packages
+`dictionary` et `protocol`.
+
+### Package `dictionary`
+
+  --------------------------------------------------------------------------
+  Classe / Méthode                       Fonction
+  -------------------------------------- -----------------------------------
+  `Dictionary`                           Représente le dictionnaire partagé
+
+  `lookup(String word)`                  Recherche une définition
+
+  `add(String word, String def)`         Ajoute un mot
+
+  `remove(String word)`                  Supprime un mot
+
+  `size()`                               Retourne le nombre de mots
+
+  `DictionaryLoader.load(String path)`   Charge le dictionnaire depuis un
+                                         fichier
+
+  `DictionaryException`                  Représente une erreur de chargement
+  --------------------------------------------------------------------------
+
+### Package `protocol`
+
+  -------------------------------------------------------------------------------
+  Classe / Méthode                            Fonction
+  ------------------------------------------- -----------------------------------
+  `Command`                                   Énumération des commandes
+                                              disponibles
+
+  `CommandParser.parseCommand(String line)`   Analyse le nom de la commande
+
+  `CommandParser.parseArgs(String line)`      Extrait les arguments
+
+  `Response.ok(String msg)`                   Construit une réponse positive
+
+  `Response.error(String msg)`                Construit une réponse négative
+
+  `toProtocolString()`                        Convertit la réponse au format
+                                              textuel du protocole
+  -------------------------------------------------------------------------------
+
+## 7. Compilation et exécution
+
+La compilation doit être effectuée depuis la racine du projet, contenant
+les dossiers `src/` et `data/`.
+
+### Linux / macOS
+
+Créer le dossier de compilation :
+
+``` bash
 mkdir -p out
+```
+
+Compiler les fichiers Java :
+
+``` bash
 javac -encoding UTF-8 -d out $(find src -name "*.java")
-java -cp out server.DictionaryServer              # port 5000, 10 threads, data/dictionary.txt
-java -cp out server.DictionaryServer 6000 20      # port 6000, 20 threads
 ```
 
-Windows (PowerShell) :
-```powershell
+Lancer le serveur avec les paramètres par défaut :
+
+``` bash
+java -cp out server.DictionaryServer
+```
+
+Lancer avec une configuration personnalisée :
+
+``` bash
+java -cp out server.DictionaryServer 6000 20 data/dictionary.txt
+```
+
+### Windows (PowerShell)
+
+Créer le dossier de compilation :
+
+``` powershell
 mkdir out -Force
+```
+
+Compiler :
+
+``` powershell
 javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
+```
+
+Lancer :
+
+``` powershell
 java -cp out server.DictionaryServer
 ```
 
-Windows (cmd) :
-```cmd
-mkdir out
-dir /s /b src\*.java > sources.txt
-javac -encoding UTF-8 -d out @sources.txt
+## 8. Tests manuels
+
+Le serveur peut être testé avec `telnet` ou `netcat`.
+
+Lancer le serveur :
+
+``` bash
 java -cp out server.DictionaryServer
 ```
 
-Accents dans la console Windows : lancer `chcp 65001` avant, ou ajouter `-Dstdout.encoding=UTF-8` à `java`.
+Dans un autre terminal :
 
-Tester seule avec les stubs : copier `stubs/src/*` dans `src/` et `stubs/data/` à la racine, puis compiler comme ci-dessus.
-Tester à la main : `telnet localhost 5000` ou `nc localhost 5000`, puis taper `GET chat`, `ADD chien animal fidèle`, `QUIT`.
+``` bash
+telnet localhost 5000
+```
 
-Arrêt : Ctrl+C (arrêt propre).
+Ou :
 
-## Comment ça marche (pour la présentation)
+``` bash
+nc localhost 5000
+```
 
-1. **Démarrage.** `main` lit la config, charge le dictionnaire une seule fois en mémoire, crée le serveur.
-2. **ServerSocket.** Le serveur écoute sur le port. `accept()` bloque jusqu'à ce qu'un client se connecte et renvoie un `Socket` pour ce client.
-3. **Pool de threads.** Au lieu de créer un nouveau thread par client (coûteux, et sans limite), on utilise `Executors.newFixedThreadPool(N)` : N threads réutilisables (`worker-1`, `worker-2`...). Chaque connexion devient une tâche `ClientHandler` donnée au pool. Le thread principal retourne immédiatement à `accept()`, donc plusieurs clients sont servis en parallèle. S'il y a plus de N clients, les suivants attendent dans la file du pool.
-4. **ClientHandler.** Dans son thread : lit une ligne, la fait analyser par `CommandParser`, exécute la commande sur le dictionnaire partagé, renvoie une `Response`, jusqu'à `QUIT` ou la déconnexion.
-5. **Gestion d'erreurs par client.** Commande inconnue ou arguments manquants : réponse `ERROR` et la connexion continue. Client qui coupe brutalement : l'exception est attrapée, seul ce client est concerné. Client inactif 5 min : déconnecté pour libérer son thread. Le `finally` ferme toujours le socket.
-6. **Concurrence.** Un seul objet `Dictionary` est partagé par tous les threads, donc il doit être thread-safe (ConcurrentHashMap). La liste des clients connectés utilise aussi une collection concurrente.
-7. **Arrêt propre (Ctrl+C).** Un *shutdown hook* appelle `stop()` : ferme le `ServerSocket` (plus de nouveaux clients), `pool.shutdown()`, ferme les sockets des clients, attend 5 s que les threads terminent, puis `shutdownNow()` si besoin.
+Tester les différentes commandes :
 
-Test effectué : 20 clients simultanés avec un pool de 4 threads, 6 commandes chacun (GET, ADD, commande invalide, QUIT...) : toutes les réponses correctes, les 4 workers utilisés, arrêt propre même avec un client encore connecté.
+``` text
+GET chat
+ADD chien animal fidèle
+GET chien
+DELETE chien
+HELP
+QUIT
+```
+
+Il est également possible de tester plusieurs connexions simultanément
+en ouvrant plusieurs terminaux clients.
+
+## 9. Organisation du code et bonnes pratiques
+
+La conception de cette partie serveur repose sur plusieurs principes :
+
+-   **Séparation des responsabilités :** la configuration, la gestion
+    des connexions et le traitement des clients sont séparés dans trois
+    classes.
+-   **Encapsulation :** les attributs sont privés et accessibles via des
+    méthodes dédiées lorsque nécessaire.
+-   **Réutilisation des threads :** le pool évite la création
+    systématique de nouveaux threads pour chaque connexion.
+-   **Gestion des exceptions :** les erreurs d'un client ne doivent pas
+    interrompre le fonctionnement des autres clients.
+-   **Gestion des ressources :** le `try-with-resources` assure la
+    fermeture automatique des flux et sockets.
+-   **Concurrence :** les structures partagées doivent être adaptées à
+    un environnement multithreadé.
+-   **Arrêt propre :** le serveur ferme progressivement ses connexions
+    et ses ressources.
+
+## 10. Conclusion
+
+La partie serveur fournit l'infrastructure nécessaire au fonctionnement
+d'un dictionnaire accessible simultanément par plusieurs clients.
+
+Grâce à l'utilisation de TCP, d'un pool de threads et d'une architecture
+séparant les responsabilités, le serveur peut traiter plusieurs
+connexions, exécuter les commandes du dictionnaire, gérer les erreurs et
+assurer un arrêt propre.
+
+Cette architecture facilite également l'intégration avec les parties
+dictionnaire, protocole, client et tests développées par les autres
+membres de l'équipe.
