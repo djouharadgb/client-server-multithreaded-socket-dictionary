@@ -1,3 +1,7 @@
+package protocol;
+
+import dictionary.Dictionary;
+import dictionary.LookupResult;
 
 public final class ProtocolHandler {
     private ProtocolHandler() { }

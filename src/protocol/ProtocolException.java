@@ -1,3 +1,5 @@
+package protocol;
+
 /** Requete mal formee (-> reponse 400) ou commande inconnue (-> 401). */
 public class ProtocolException extends Exception {
     private final boolean unknownCommand;

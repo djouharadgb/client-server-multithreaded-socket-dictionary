@@ -1,3 +1,5 @@
+package protocol;
+
 /** Codes de reponse (style SMTP/HTTP). */
 public enum Status {
     OK(200),            

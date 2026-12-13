@@ -6,16 +6,16 @@ package server;
  * Valeurs par défaut modifiables en ligne de commande :
  *   java -cp out server.DictionaryServer [port] [poolSize] [dictionaryFile]
  * Exemple :
- *   java -cp out server.DictionaryServer 5000 10 data/dictionary.txt
+ *   java -cp out server.DictionaryServer 5000 10 src/dictionary/dictionnaire.txt
  */
 public final class ServerConfig {
 
     public static final int DEFAULT_PORT = 5000;
     public static final int DEFAULT_POOL_SIZE = 10;
-    public static final String DEFAULT_DICTIONARY_FILE = "data/dictionary.txt";
+    public static final String DEFAULT_DICTIONARY_FILE = "src/dictionary/dictionnaire.txt";
 
-    /** Un client inactif plus longtemps que ça est déconnecté (libère son thread). */
-    public static final int CLIENT_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
+    /** Un client inactif plus longtemps que ça est déconnecté sans message (spec §5). */
+    public static final int CLIENT_TIMEOUT_MS = 60 * 1000; // 60 secondes
 
     /** Temps laissé aux clients en cours pour terminer lors de l'arrêt du serveur. */
     public static final int SHUTDOWN_TIMEOUT_SECONDS = 5;
@@ -25,6 +25,9 @@ public final class ServerConfig {
     private final String dictionaryFile;
 
     public ServerConfig(int port, int poolSize, String dictionaryFile) {
+        if (dictionaryFile == null || dictionaryFile.trim().isEmpty()) {
+            throw new IllegalArgumentException("Fichier du dictionnaire non précisé");
+        }
         if (port < 1 || port > 65535) {
             throw new IllegalArgumentException("Port invalide : " + port + " (doit être entre 1 et 65535)");
         }

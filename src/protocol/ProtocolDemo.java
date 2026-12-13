@@ -1,3 +1,7 @@
+package protocol;
+
+import dictionary.Dictionary;
+
 /** Test : java ProtocolDemo [dictionnaire.txt] */
 public class ProtocolDemo {
     public static void main(String[] args) throws Exception {

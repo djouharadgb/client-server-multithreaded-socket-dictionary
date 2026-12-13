@@ -2,7 +2,6 @@ package server;
 
 import dictionary.Dictionary;
 import dictionary.DictionaryException;
-import dictionary.DictionaryLoader;
 
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -126,15 +125,18 @@ public class DictionaryServer {
             config = ServerConfig.fromArgs(args);
         } catch (IllegalArgumentException e) {
             System.err.println("Erreur de configuration : " + e.getMessage());
-            System.err.println("Usage : java -cp out server.DictionaryServer [port] [poolSize] [dictionaryFile]");
+            System.err.println("Usage : java -cp out server.DictionaryServer [port] [poolSize] [fichierDictionnaire]");
             System.exit(1);
             return;
         }
 
         Dictionary dictionary;
         try {
-            dictionary = DictionaryLoader.load(config.getDictionaryFile());
+            dictionary = new Dictionary(config.getDictionaryFile());
             log("Dictionnaire chargé : " + dictionary.size() + " mots");
+            for (String w : dictionary.getWarnings()) {
+                log("[AVERTISSEMENT] " + w);
+            }
         } catch (DictionaryException e) {
             System.err.println("Impossible de charger le dictionnaire : " + e.getMessage());
             System.exit(1);

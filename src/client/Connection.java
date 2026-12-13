@@ -11,11 +11,10 @@ import java.util.List;
  * Low-level network layer: socket, streams, send/receive, error handling.
  * One instance = one connection. No static state, no console output.
  *
- * TEMPORARY PROTOCOL (to adapt to Saloua's spec):
- *   request : LOOKUP <word>\n   |   QUIT\n
- *   response: OK <definition>\n
- *             NOT_FOUND [sugg1,sugg2,...]\n
- *             ERROR <message>\n
+ * Protocole : DRP v1 (voir protocol/SPEC_PROTOCOLE.md).
+ *   request : LOOKUP <mot> | SUGGEST <mot> | HELP | PING | QUIT
+ *   response: <code>[ <message>][<TAB><suggestions>]  (200, 210, 404, 400...)
+ * Le décodage d'une ligne est délégué à protocol.Response.fromLine (Saloua).
  */
 public class Connection implements AutoCloseable {
 
@@ -144,7 +143,7 @@ public class Connection implements AutoCloseable {
     /** Immutable server answer. */
     public static final class Response {
 
-        public enum Status { OK, NOT_FOUND, ERROR }
+        public enum Status { OK, SUGGESTIONS, NOT_FOUND, ERROR }
 
         private final Status status;
         private final String content;
@@ -161,34 +160,21 @@ public class Connection implements AutoCloseable {
         public List<String> getSuggestions() { return suggestions; }
         public boolean isOk() { return status == Status.OK; }
 
-        /** Parses one response line. Throws ClientException if malformed. */
+        /** Parses one response line (DRP v1) with protocol.Response.fromLine. */
         public static Response parse(String line) throws ClientException {
-            if (line == null || line.isBlank()) {
-                throw new ClientException("Invalid server response: empty line.");
+            protocol.Response r;
+            try {
+                r = protocol.Response.fromLine(line);
+            } catch (protocol.ProtocolException e) {
+                throw new ClientException("Invalid server response: " + e.getMessage(), e);
             }
-            int space = line.indexOf(' ');
-            String keyword = (space == -1) ? line : line.substring(0, space);
-            String rest = (space == -1) ? "" : line.substring(space + 1).trim();
-
-            switch (keyword) {
-                case "OK":
-                    if (rest.isEmpty()) {
-                        throw new ClientException("Invalid server response: OK without definition.");
-                    }
-                    return new Response(Status.OK, rest, Collections.emptyList());
-                case "NOT_FOUND":
-                    List<String> sugg = new ArrayList<>();
-                    if (!rest.isEmpty()) {
-                        for (String s : rest.split(",")) {
-                            if (!s.isBlank()) sugg.add(s.trim());
-                        }
-                    }
-                    return new Response(Status.NOT_FOUND, "Word not found.", sugg);
-                case "ERROR":
-                    return new Response(Status.ERROR, rest.isEmpty() ? "Unknown server error." : rest,
-                            Collections.emptyList());
-                default:
-                    throw new ClientException("Invalid server response: \"" + line + "\"");
+            switch (r.getStatus()) {
+                case OK:          return new Response(Status.OK, r.getMessage(), r.getSuggestions());
+                case SUGGESTIONS: return new Response(Status.SUGGESTIONS, r.getMessage(), r.getSuggestions());
+                case NOT_FOUND:   return new Response(Status.NOT_FOUND, r.getMessage(), r.getSuggestions());
+                default:          // 211 HELP, 212 PONG, 221 BYE, 4xx, 500
+                    Status st = r.getStatus().code() < 400 ? Status.OK : Status.ERROR;
+                    return new Response(st, r.getStatus().code() + " " + r.getMessage(), r.getSuggestions());
             }
         }
 

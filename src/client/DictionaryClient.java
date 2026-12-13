@@ -8,7 +8,7 @@ import client.Connection.Response;
  *
  *   DictionaryClient client = new DictionaryClient("localhost", 5000);
  *   client.connect();
- *   Response r = client.lookup("network");
+ *   Response r = client.lookup("socket");
  *   client.close();
  */
 public class DictionaryClient implements AutoCloseable {
@@ -37,10 +37,22 @@ public class DictionaryClient implements AutoCloseable {
             throw new ClientException("Please enter a word.");
         }
         String clean = word.trim();
-        if (clean.contains("\n") || clean.contains("\r")) {
-            throw new ClientException("Invalid word: line breaks are not allowed.");
+        if (clean.contains("\n") || clean.contains("\r") || clean.contains("\t")) {
+            throw new ClientException("Invalid word: control characters are not allowed.");
         }
         return connection.request("LOOKUP " + clean);
+    }
+
+    /** SUGGEST <mot> : jusqu'à 3 mots proches (réponse 210). */
+    public Response suggest(String word) throws ClientException {
+        if (word == null || word.trim().isEmpty()) {
+            throw new ClientException("Please enter a word.");
+        }
+        String clean = word.trim();
+        if (clean.contains("\n") || clean.contains("\r") || clean.contains("\t")) {
+            throw new ClientException("Invalid word: control characters are not allowed.");
+        }
+        return connection.request("SUGGEST " + clean);
     }
 
     @Override
@@ -55,7 +67,7 @@ public class DictionaryClient implements AutoCloseable {
         int port = args.length > 1 ? Integer.parseInt(args[1]) : 5000;
         String[] words = args.length > 2
                 ? java.util.Arrays.copyOfRange(args, 2, args.length)
-                : new String[] { "network", "zzzz", "" };
+                : new String[] { "socket", "protocol", "" };
 
         try (DictionaryClient client = new DictionaryClient(host, port)) {
             client.connect();

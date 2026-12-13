@@ -1,3 +1,5 @@
+package protocol;
+
 /** Commandes que le client peut envoyer au serveur. */
 public enum CommandType {
     LOOKUP(true),    

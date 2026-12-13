@@ -1,3 +1,5 @@
+package protocol;
+
 /** Requete deja analysee. argument = "" si la commande n'en a pas. */
 public class Request {
     private final CommandType type;
