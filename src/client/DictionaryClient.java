@@ -60,7 +60,7 @@ public class DictionaryClient implements AutoCloseable {
         connection.close();
     }
 
-    // ---------------------------------------------------------- quick test
+    // quick test
     /** Usage: java client.DictionaryClient [host] [port] [word...] */
     public static void main(String[] args) {
         String host = args.length > 0 ? args[0] : "localhost";

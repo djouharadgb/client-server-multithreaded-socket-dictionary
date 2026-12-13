@@ -32,7 +32,7 @@ public class Connection implements AutoCloseable {
         this.port = port;
     }
 
-    // ---------------------------------------------------------------- connect
+    // connect
     public void connect() throws ClientException {
         close();
         try {
@@ -61,7 +61,7 @@ public class Connection implements AutoCloseable {
         return socket != null && socket.isConnected() && !socket.isClosed();
     }
 
-    // ------------------------------------------------------------ send/receive
+    //send/receive
     /** Sends one request line and returns the parsed server response. */
     public Response request(String line) throws ClientException {
         sendLine(line);
@@ -101,7 +101,7 @@ public class Connection implements AutoCloseable {
         }
     }
 
-    // ------------------------------------------------------------------ close
+    //close
     /** Sends QUIT (best effort) then releases socket and streams. */
     @Override
     public void close() {
@@ -125,7 +125,7 @@ public class Connection implements AutoCloseable {
         socket = null;
     }
 
-    // ======================================================== nested classes
+    //nested classes
 
     /** Checked exception wrapping every network / protocol problem. */
     public static class ClientException extends Exception {

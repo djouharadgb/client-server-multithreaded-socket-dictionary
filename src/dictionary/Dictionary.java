@@ -100,7 +100,7 @@ public class Dictionary {
     public int size() { return entries.size(); }
     public List<String> getWarnings() { return warnings; }
 
-    // ---------- suggestions (distance de Levenshtein) ----------
+    // suggestions (distance de Levenshtein)
     private List<String> suggest(final String key) {
         final int max = key.length() / 3 + 1;
         List<String> keys = new ArrayList<>();
@@ -136,7 +136,7 @@ public class Dictionary {
         return prev[b.length()];
     }
 
-    // ---------- test rapide : java Dictionary [fichier] ----------
+    //test rapide : java Dictionary [fichier]
     public static void main(String[] args) throws Exception {
         PrintStream out = new PrintStream(System.out, true, "UTF-8");   // accents corrects sur Windows/Linux
         String path = args.length > 0 ? args[0] : "dictionnaire.txt";
