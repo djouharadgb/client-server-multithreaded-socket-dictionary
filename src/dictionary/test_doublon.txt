@@ -1,0 +1,3 @@
+socket:Premier.
+SOCKET:Doublon du premier.
+client:Un client.

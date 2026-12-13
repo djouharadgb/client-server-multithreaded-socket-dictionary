@@ -1,0 +1,1 @@
+réseau:Fichier encodé en ANSI (Latin-1), pas en UTF-8.

@@ -1,0 +1,5 @@
+# test lignes mal formées
+socket Point de communication sans séparateur
+:définition sans mot
+mot sans definition:
+serveur:Programme qui traite les requêtes.

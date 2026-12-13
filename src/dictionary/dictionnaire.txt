@@ -1,0 +1,274 @@
+# Dictionnaire : vocabulaire du cours de Programmation Réseau
+# Format : mot:définition (une entrée par ligne, fichier en UTF-8)
+
+# --- Fondamentaux des réseaux ---
+réseau informatique:Ensemble d'équipements reliés pour échanger des données et partager des ressources.
+programmation réseau:Conception d'applications qui échangent des données via un réseau, à l'aide de protocoles et de sockets.
+PAN:Réseau personnel de très courte portée (environ 10 m), comme Bluetooth entre un téléphone et des écouteurs.
+LAN:Réseau local couvrant une salle, un bâtiment ou un campus, par exemple des PC reliés à un switch.
+MAN:Réseau métropolitain à l'échelle d'une ville, souvent en fibre optique entre sites.
+WAN:Réseau étendu reliant des sites éloignés, comme Internet ou le réseau d'une banque.
+Bluetooth:Technologie sans fil de courte portée utilisée dans les réseaux personnels.
+Ethernet:Technologie de réseau local filaire qui transporte les données sous forme de trames.
+Wi-Fi:Technologie de réseau local sans fil.
+client-serveur:Architecture où le client demande un service et le serveur reçoit la requête, la traite et renvoie une réponse.
+pair-à-pair:Architecture décentralisée où chaque participant peut être à la fois client et fournisseur.
+client:Programme qui envoie des requêtes à un serveur pour obtenir un service ou une ressource.
+serveur:Programme qui attend, traite les requêtes des clients et leur renvoie une réponse.
+protocole:Ensemble de règles définissant le format des messages, leur ordre, leur signification et les actions attendues.
+IP:Protocole d'adressage logique et d'acheminement des paquets entre réseaux.
+TCP:Protocole de transport orienté connexion qui fournit un flux d'octets fiable et ordonné.
+UDP:Protocole de transport sans connexion qui envoie des datagrammes sans garantie de livraison ni d'ordre.
+DNS:Système qui associe un nom de domaine à une information comme une adresse IP.
+HTTP:Protocole d'échange du Web entre un navigateur et un serveur.
+HTTPS:Version de HTTP protégée par TLS.
+TLS:Protocole qui chiffre les communications pour les protéger pendant leur transmission.
+DHCP:Protocole qui fournit automatiquement des paramètres réseau, comme l'adresse IP, aux machines.
+SMTP:Protocole d'application utilisé pour l'envoi du courrier électronique.
+SSH:Protocole d'accès sécurisé à une machine distante, fondé sur TCP.
+QUIC:Protocole de transport fonctionnant sur UDP, utilisé par HTTP/3.
+modèle OSI:Modèle de référence à 7 couches qui sert à comprendre, organiser et analyser les communications réseau.
+modèle TCP/IP:Modèle en 4 couches (application, transport, internet, accès réseau) qui décrit comment les protocoles d'Internet coopèrent.
+couche application:Couche qui fournit les services visibles par l'application, comme HTTP, DNS ou SMTP.
+couche présentation:Couche OSI qui gère la représentation et le format des données.
+couche session:Couche OSI qui gère le dialogue entre les applications.
+couche transport:Couche qui gère la communication entre applications avec TCP, UDP et les ports.
+couche internet:Couche du modèle TCP/IP chargée de l'adressage et du routage avec IP.
+couche réseau:Couche OSI chargée de l'adressage IP et du routage.
+couche liaison:Couche qui transporte les trames sur le réseau local, par exemple Ethernet ou Wi-Fi.
+couche physique:Couche OSI qui gère les signaux et le support de transmission.
+accès réseau:Couche du modèle TCP/IP qui regroupe Ethernet, Wi-Fi et les technologies d'accès au support.
+encapsulation:Ajout successif d'en-têtes à chaque couche avant l'envoi des données sur le réseau.
+décapsulation:Opération inverse à la réception, où les en-têtes sont lus puis retirés couche par couche.
+PDU:Unité de données d'un protocole : données, segment ou datagramme, paquet, trame.
+en-tête:Informations de contrôle ajoutées par un protocole devant les données.
+segment:Unité de données de TCP.
+datagramme:Unité de données de UDP, transmise sans connexion ni garantie de livraison.
+paquet:Unité de données de la couche IP, composée d'un en-tête et d'une charge utile.
+trame:Unité de données de la couche liaison, par exemple une trame Ethernet.
+adresse IP:Identifiant d'une interface réseau permettant d'acheminer les paquets vers la bonne machine.
+IPv4:Version d'IP utilisant des adresses de 32 bits, par exemple 192.168.1.20.
+IPv6:Version d'IP utilisant des adresses de 128 bits.
+adresse MAC:Adresse physique d'une interface réseau, utilisée au niveau de la liaison.
+port:Numéro identifiant un service ou une application sur une machine, par exemple 80 pour HTTP et 443 pour HTTPS.
+socket:Interface logicielle de communication entre une application et la couche transport, identifiée par une adresse IP et un port. En Java, elle est représentée par la classe Socket.
+localhost:Nom désignant la machine locale, associé à l'adresse 127.0.0.1.
+routeur:Équipement qui achemine les paquets entre différents réseaux.
+switch:Équipement qui relie les machines d'un réseau local et transmet les trames au bon destinataire.
+bande passante:Quantité maximale de données pouvant être transmise par seconde.
+latence:Délai de transmission d'un message entre deux machines, variable et parfois source de pertes.
+
+# --- Systèmes distribués ---
+système distribué:Ensemble de composants logiciels autonomes qui s'exécutent sur plusieurs machines et coopèrent par échange de messages.
+système réparti:Synonyme de système distribué : des machines coopèrent pour réaliser un objectif commun.
+panne partielle:Situation où un service tombe en panne sans arrêter les autres.
+concurrence:Accès simultané de plusieurs utilisateurs ou processus à une même ressource.
+cohérence:Propriété garantissant que les différentes copies d'une donnée restent identiques ou convergent.
+scalabilité:Capacité d'un système à supporter une augmentation du nombre d'utilisateurs et de requêtes.
+montée en charge:Augmentation du nombre de requêtes que le système doit absorber.
+timeout:Délai d'attente maximal au-delà duquel une opération réseau est considérée comme échouée.
+idempotence:Propriété d'une requête qui peut être répétée sans changer le résultat au-delà du premier appel.
+validation des données:Vérification par le serveur que les données reçues du client sont correctes et conformes aux règles prévues.
+journalisation:Enregistrement des événements d'un système dans des logs pour le suivi et le diagnostic.
+moindre privilège:Principe qui consiste à accorder uniquement les permissions nécessaires à chaque utilisateur ou service.
+secret codé en dur:Mot de passe ou clé placé directement dans le code source, une pratique à éviter.
+réplication:Conservation de copies des mêmes données sur plusieurs serveurs pour la disponibilité et les performances de lecture.
+partitionnement:Répartition des données entre plusieurs serveurs, chacun stockant une partie différente (sharding).
+cloud computing:Mise à disposition à la demande de ressources de calcul, de stockage et de réseau.
+traitement distribué:Division d'un calcul entre plusieurs machines qui traitent chacune une partie du problème.
+architecture en couches:Organisation d'une application en présentation, logique métier et données.
+SOA:Architecture orientée services, où l'application est organisée autour de services métier qui communiquent entre eux.
+microservices:Architecture qui décompose une application en petits services autonomes, déployables indépendamment.
+équilibrage de charge:Répartition des requêtes entre plusieurs serveurs pour éviter la surcharge.
+tolérance aux pannes:Capacité d'un système à continuer de fonctionner malgré la défaillance d'un composant.
+synchronisation:Coordination des accès concurrents à une ressource partagée.
+transaction:Suite d'opérations traitée comme un tout pour garantir l'intégrité des données.
+mise à jour perdue:Erreur de concurrence où une écriture écrase une autre, par exemple deux retraits simultanés sur un même solde.
+transparence d'accès:Accès identique à une ressource, qu'elle soit locale ou distante.
+transparence de localisation:Désignation d'une ressource indépendante de son emplacement, grâce à un service de nommage.
+transparence du partage:Contrôle des accès concurrents pour préserver l'intégrité d'une ressource.
+transparence de la réplication:Accès identique à une ressource quelle que soit la copie utilisée.
+transparence des pannes:Masquage de la défaillance d'un nœud pour ne pas bloquer l'application.
+transparence de la migration:Déplacement d'une ressource d'un nœud à un autre sans que les utilisateurs s'en aperçoivent.
+transparence de charge:Équilibrage de la charge entre les nœuds de façon invisible pour l'utilisateur.
+transparence d'échelle:Ajout de nœuds sans arrêter le système ni gêner les utilisateurs.
+NFS:Protocole qui permet d'accéder à des fichiers situés sur une autre machine comme s'ils étaient locaux.
+objet distribué:Objet logiciel implémenté sur une machine distante mais utilisable par une application cliente via son interface.
+service de nommage:Annuaire qui permet de retrouver un objet distribué à partir de son nom.
+CORBA:Norme permettant à des objets distribués de communiquer, même sur des machines ou en des langages différents.
+
+# --- Mécanismes de communication ---
+passage de messages:Communication par messages de requête et de réponse entre processus d'un système distribué.
+requête:Message envoyé par un client pour demander un service ou une ressource.
+réponse:Message renvoyé par le serveur après traitement d'une requête.
+connexion:Lien établi entre un client et un serveur pour échanger des données.
+flux:Suite continue d'octets lue ou écrite sur un socket.
+RPC:Appel de procédure à distance : un programme appelle une fonction située sur une autre machine comme un appel local.
+RMI:Invocation de méthodes distantes : mécanisme Java qui appelle une méthode d'un objet situé sur une autre machine.
+client stub:Souche cliente d'un RPC qui prépare les paramètres et les transforme en format transmissible sur le réseau.
+server stub:Souche serveur d'un RPC qui décode les paramètres et appelle la procédure correspondante.
+communication par événements:Mode de communication où les composants échangent des événements sans communiquer directement.
+événement:Action ou changement d'état qui vient de se produire dans le système.
+publisher:Composant producteur qui génère et publie un événement.
+subscriber:Composant consommateur qui s'abonne à des événements et réagit à leur réception.
+event broker:Intermédiaire qui reçoit les événements et les transmet aux composants concernés.
+
+# --- Java et programmation ---
+Java:Langage de programmation orienté objet, portable grâce à la machine virtuelle JVM.
+JVM:Machine virtuelle Java qui exécute le bytecode sur n'importe quel système.
+ServerSocket:Classe Java qui écoute sur un port et accepte les connexions entrantes avec accept().
+InputStream:Flux Java utilisé pour lire les données reçues sur un socket.
+OutputStream:Flux Java utilisé pour envoyer des données sur un socket.
+thread:Fil d'exécution permettant de traiter plusieurs tâches en parallèle.
+multithreading:Exécution de plusieurs threads en même temps, par exemple un thread par client connecté.
+pool de threads:Ensemble de threads réutilisables qui traitent les tâches à tour de rôle.
+parsing:Analyse d'un fichier ou d'un texte pour en extraire des données structurées.
+sérialisation:Transformation d'un objet en suite d'octets pouvant être envoyée ou stockée.
+déconnexion:Fermeture de la liaison entre un client et un serveur.
+
+# --- Intelligence artificielle ---
+intelligence artificielle:Ensemble de techniques qui permettent à une machine de réaliser des tâches associées à l'intelligence humaine, comme percevoir, apprendre ou décider.
+apprentissage automatique:Branche de l'IA où un modèle apprend à partir de données au lieu d'être programmé règle par règle.
+apprentissage profond:Apprentissage automatique fondé sur des réseaux de neurones à plusieurs couches.
+réseau de neurones:Modèle composé de couches de neurones artificiels qui transforment les données d'entrée en sortie.
+neurone artificiel:Unité de calcul qui combine ses entrées avec des poids, ajoute un biais et applique une fonction d'activation.
+fonction d'activation:Fonction non linéaire appliquée à la sortie d'un neurone, comme ReLU, sigmoïde ou softmax.
+apprentissage supervisé:Apprentissage à partir de données étiquetées, où la sortie attendue est connue.
+apprentissage non supervisé:Apprentissage sur des données sans étiquettes pour découvrir des structures, comme le clustering.
+apprentissage par renforcement:Apprentissage où un agent apprend par essais et erreurs en maximisant une récompense.
+classification:Tâche qui consiste à attribuer une classe à une donnée, par exemple tumeur bénigne ou maligne.
+régression:Tâche qui consiste à prédire une valeur numérique continue.
+clustering:Regroupement automatique de données similaires sans étiquettes.
+jeu de données:Ensemble de données utilisé pour entraîner, valider et tester un modèle.
+entraînement:Phase où le modèle ajuste ses paramètres à partir des données d'apprentissage.
+validation:Évaluation du modèle sur des données séparées pour régler les hyperparamètres.
+test:Évaluation finale du modèle sur des données jamais vues pendant l'entraînement.
+surapprentissage:Situation où le modèle mémorise les données d'entraînement et généralise mal sur de nouvelles données.
+sous-apprentissage:Situation où le modèle est trop simple pour capturer la structure des données.
+généralisation:Capacité d'un modèle à bien se comporter sur des données qu'il n'a jamais vues.
+fonction de perte:Mesure de l'écart entre la prédiction du modèle et la valeur attendue, que l'entraînement cherche à minimiser.
+descente de gradient:Algorithme d'optimisation qui ajuste les paramètres dans la direction qui réduit la perte.
+rétropropagation:Algorithme qui calcule le gradient de la perte pour chaque poids en remontant dans le réseau.
+taux d'apprentissage:Hyperparamètre qui contrôle la taille des pas de la descente de gradient.
+hyperparamètre:Paramètre fixé avant l'entraînement, comme le taux d'apprentissage ou la taille de lot.
+époque:Passage complet du modèle sur tout le jeu de données d'entraînement.
+batch:Sous-ensemble de données traité en une seule itération d'entraînement.
+régularisation:Technique qui limite la complexité du modèle pour réduire le surapprentissage.
+dropout:Régularisation qui désactive aléatoirement des neurones pendant l'entraînement.
+normalisation par lots:Technique qui normalise les activations d'une couche pour stabiliser et accélérer l'entraînement.
+augmentation de données:Création de nouvelles images d'entraînement par transformations comme rotation, retournement ou changement de luminosité.
+apprentissage par transfert:Réutilisation d'un modèle pré-entraîné sur une nouvelle tâche, avec ajustement fin.
+fine-tuning:Ajustement des poids d'un modèle pré-entraîné sur un jeu de données spécifique.
+précision:Proportion de prédictions positives qui sont réellement correctes.
+rappel:Proportion des cas positifs réels que le modèle a bien détectés.
+score F1:Moyenne harmonique de la précision et du rappel.
+exactitude:Proportion de prédictions correctes parmi toutes les prédictions.
+matrice de confusion:Tableau qui compare les classes prédites aux classes réelles.
+courbe ROC:Courbe qui montre le compromis entre taux de vrais positifs et taux de faux positifs.
+AUC:Aire sous la courbe ROC, mesure globale de la qualité d'un classifieur.
+faux positif:Cas négatif que le modèle classe à tort comme positif.
+faux négatif:Cas positif que le modèle classe à tort comme négatif.
+transformer:Architecture de réseau fondée sur le mécanisme d'attention, utilisée en langage et en vision.
+attention:Mécanisme qui permet à un modèle de pondérer l'importance des différentes parties de son entrée.
+réseau antagoniste génératif:Modèle où un générateur et un discriminateur s'affrontent pour produire des données réalistes (GAN).
+modèle de diffusion:Modèle génératif qui apprend à retirer progressivement du bruit pour produire des images.
+autoencodeur:Réseau qui compresse les données dans un espace latent puis les reconstruit.
+espace latent:Représentation compressée des données apprise par un modèle.
+modèle de langage:Modèle qui prédit du texte et peut générer, résumer ou traduire.
+traitement du langage naturel:Domaine de l'IA qui traite le langage humain écrit ou parlé.
+IA générative:IA capable de produire de nouveaux contenus comme du texte, des images ou des sons.
+biais algorithmique:Erreur systématique d'un modèle qui reproduit ou amplifie un déséquilibre présent dans les données.
+PyTorch:Bibliothèque Python de deep learning qui utilise des graphes de calcul dynamiques.
+TensorFlow:Bibliothèque de deep learning développée par Google.
+Keras:API de haut niveau pour construire et entraîner des réseaux de neurones.
+GPU:Processeur graphique capable de calculs massivement parallèles, essentiel à l'entraînement des réseaux profonds.
+CUDA:Plateforme de calcul parallèle de NVIDIA pour exécuter des calculs sur GPU.
+FastAPI:Framework Python pour créer des API REST rapides, souvent utilisé pour exposer des modèles d'IA.
+API REST:Interface qui expose des services via des requêtes HTTP sur des ressources identifiées par des URL.
+
+# --- Informatique visuelle ---
+informatique visuelle:Domaine qui regroupe la vision par ordinateur, le traitement d'images, la synthèse d'images et la réalité virtuelle ou augmentée.
+vision par ordinateur:Domaine qui permet à une machine d'analyser et de comprendre le contenu d'images et de vidéos.
+traitement d'images:Ensemble de techniques qui transforment ou analysent une image, comme le filtrage ou le seuillage.
+synthèse d'images:Génération d'images par ordinateur à partir d'un modèle ou d'une description.
+infographie:Domaine qui crée et manipule des images et des scènes par ordinateur.
+pixel:Plus petit élément d'une image numérique, porteur d'une valeur de couleur ou d'intensité.
+résolution:Nombre de pixels d'une image, par exemple largeur par hauteur.
+niveaux de gris:Représentation d'une image où chaque pixel porte une seule intensité, du noir au blanc.
+canal de couleur:Composante d'une image couleur, comme rouge, vert et bleu.
+RGB:Espace colorimétrique où chaque couleur est décrite par ses composantes rouge, verte et bleue.
+HSV:Espace colorimétrique décrivant une couleur par teinte, saturation et valeur.
+histogramme:Distribution des intensités des pixels d'une image.
+égalisation d'histogramme:Technique qui répartit mieux les intensités pour améliorer le contraste.
+contraste:Différence d'intensité entre les zones claires et sombres d'une image.
+filtrage:Opération qui modifie une image pour lisser, accentuer ou détecter des structures.
+convolution:Opération qui fait glisser un noyau sur une image pour calculer chaque pixel à partir de son voisinage.
+noyau:Petite matrice de coefficients utilisée dans une convolution.
+filtre gaussien:Filtre de lissage qui réduit le bruit en pondérant les voisins selon une gaussienne.
+filtre médian:Filtre qui remplace chaque pixel par la médiane de son voisinage, efficace contre le bruit poivre et sel.
+bruit:Variation aléatoire indésirable des valeurs des pixels.
+seuillage:Segmentation simple qui sépare les pixels selon un seuil d'intensité.
+détection de contours:Recherche des zones où l'intensité change brusquement, avec des filtres comme Sobel ou Canny.
+segmentation:Découpage d'une image en régions cohérentes ou en objets.
+segmentation sémantique:Attribution d'une classe à chaque pixel de l'image.
+détection d'objets:Localisation et classification des objets présents dans une image.
+reconnaissance de formes:Identification de structures ou de motifs dans les données.
+extraction de caractéristiques:Calcul de descripteurs représentatifs d'une image pour l'analyser ou la classifier.
+descripteur:Vecteur qui décrit une région ou un point d'intérêt d'une image, comme SIFT ou HOG.
+morphologie mathématique:Opérations sur la forme des objets d'une image, comme l'érosion et la dilatation.
+transformée de Fourier:Passage d'une image du domaine spatial au domaine fréquentiel.
+CNN:Réseau de neurones convolutif, spécialisé dans l'analyse d'images grâce à des couches de convolution.
+couche de convolution:Couche qui applique des filtres appris pour extraire des caractéristiques d'une image.
+pooling:Opération qui réduit la taille des cartes de caractéristiques, par exemple en gardant le maximum d'une zone.
+carte de caractéristiques:Sortie d'une couche de convolution qui montre où un motif est détecté.
+ResNet:Réseau convolutif profond qui utilise des connexions résiduelles pour faciliter l'entraînement.
+U-Net:Architecture encodeur-décodeur très utilisée pour la segmentation d'images médicales.
+YOLO:Famille de détecteurs d'objets rapides qui prédisent classes et boîtes en une seule passe.
+Vision Transformer:Transformer appliqué à des images découpées en patchs.
+OpenCV:Bibliothèque libre de vision par ordinateur et de traitement d'images.
+imagerie médicale:Production et analyse d'images du corps humain, comme la mammographie, l'IRM ou le scanner.
+mammographie:Examen radiologique du sein utilisé pour dépister le cancer.
+reconstruction 3D:Calcul de la géométrie tridimensionnelle d'une scène à partir d'images ou de capteurs.
+stéréovision:Estimation de la profondeur à partir de deux images prises de points de vue différents.
+nuage de points:Ensemble de points 3D qui représente la surface d'un objet ou d'une scène.
+maillage:Représentation d'une surface 3D par des sommets, des arêtes et des faces.
+texture:Image appliquée à la surface d'un modèle 3D pour lui donner de l'apparence.
+rendu:Calcul de l'image finale d'une scène 3D à partir de la géométrie, des matériaux et de l'éclairage.
+rastérisation:Technique de rendu qui projette des triangles sur l'écran et calcule la couleur des pixels.
+lancer de rayons:Technique de rendu qui simule le trajet de la lumière pour obtenir des images réalistes.
+shader:Programme exécuté sur le GPU pour calculer la position des sommets ou la couleur des pixels.
+OpenGL:API graphique multiplateforme pour le rendu 2D et 3D.
+WebGL:API qui permet d'afficher du rendu 3D accéléré par GPU dans un navigateur.
+Unity:Moteur de jeu et de création d'applications 3D, 2D et de réalité virtuelle.
+Godot:Moteur de jeu libre qui utilise le langage GDScript.
+réalité virtuelle:Immersion de l'utilisateur dans un environnement entièrement numérique.
+réalité augmentée:Superposition d'éléments virtuels au monde réel.
+NeRF:Champ de radiance neuronal : représentation neuronale d'une scène 3D qui synthétise de nouveaux points de vue.
+Gaussian Splatting:Représentation d'une scène 3D par des gaussiennes colorées rendues rapidement, utilisée pour la synthèse de vues.
+niveau de détail:Technique qui adapte la complexité d'un modèle 3D à la distance ou aux ressources disponibles (LOD).
+streaming adaptatif:Transmission progressive d'un contenu dont la qualité s'ajuste à la bande passante.
+visualisation de données:Représentation graphique de données pour les explorer et les comprendre.
+interaction homme-machine:Domaine qui étudie la conception des interfaces entre l'utilisateur et le système.
+
+# --- Sockets et programmation du TP ---
+socket TCP:Socket utilisant le protocole TCP pour une communication fiable et ordonnée.
+socket UDP:Socket utilisant le protocole UDP pour une communication rapide sans garantie de livraison.
+accept:Méthode de ServerSocket qui attend et accepte une connexion cliente, puis renvoie un Socket.
+bind:Association d'un socket à une adresse IP et à un port.
+listen:Mise en écoute d'un serveur sur un port pour recevoir des connexions entrantes.
+connect:Établissement d'une connexion vers un serveur distant.
+adresse de boucle locale:Adresse, 127.0.0.1 en IPv4, qui sert à communiquer avec la machine elle-même.
+client léger:Client qui dépend fortement des traitements réalisés par le serveur.
+client lourd:Client qui réalise une partie importante des traitements localement.
+API:Ensemble de fonctions et de règles permettant à des applications de communiquer entre elles.
+JSON:Format texte structuré, léger et lisible, utilisé pour l'échange de données.
+XML:Langage de balisage utilisé pour représenter des données structurées.
+machine:Équipement informatique connecté à un réseau, aussi appelé hôte.
+hôte:Machine connectée à un réseau, identifiée par une adresse IP.
+serveur web:Serveur qui fournit des pages et des ressources Web via HTTP ou HTTPS.
+navigateur:Application cliente qui permet d'accéder aux sites Web et d'afficher leurs pages.
+BufferedReader:Classe Java qui lit du texte ligne par ligne à partir d'un flux, par exemple depuis un socket.
+PrintWriter:Classe Java qui écrit du texte formaté dans un flux, par exemple vers un socket.
+IOException:Exception Java levée lors d'une erreur d'entrée-sortie, comme une coupure réseau ou un fichier illisible.
+SocketTimeoutException:Exception Java levée quand une opération sur un socket dépasse le délai d'attente.
+ConnectException:Exception Java levée quand la connexion à un serveur est refusée ou impossible.
