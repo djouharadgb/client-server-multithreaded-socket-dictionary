@@ -168,9 +168,16 @@ public class ConsoleUI {
             }
         }));
 
-        HelpPrinter.banner(t);
-        connect(true);
-        HelpPrinter.tip(t);
+        String problem = null;
+        try {
+            client.connect();
+            everConnected = true;
+        } catch (ClientException e) {
+            problem = e.getMessage();
+        }
+        HelpPrinter.banner(t, host + ":" + port, client.isConnected());
+        if (problem != null) offline(problem);
+        HelpPrinter.welcome(t);
 
         while (true) {
             String line = t.readLine(prompt());
@@ -182,8 +189,8 @@ public class ConsoleUI {
             if (line.isEmpty()) continue;
             if (!handle(line)) break;
         }
-        t.println("  " + t.paint("Goodbye " + t.g.dot + " " + found + " definition"
-                + (found == 1 ? "" : "s") + " found this session", Terminal.GRAY));
+        t.println("  " + t.paint("See you soon " + t.g.dot + " " + found + " word"
+                + (found == 1 ? "" : "s") + " explained this session", Terminal.GRAY));
         t.println();
         close();
         return 0;
@@ -192,10 +199,9 @@ public class ConsoleUI {
     private String prompt() {
         boolean on = client.isConnected();
         if (!t.hasColor()) {
-            return (on ? "dico " : "dico (offline) ") + t.g.prompt + " ";
+            return (on ? "" : "(offline) ") + t.g.prompt + " ";
         }
-        return t.paint(on ? t.g.on : t.g.off, on ? Terminal.GREEN : Terminal.RED) + " "
-                + t.paint("dico", Terminal.BOLD) + " " + t.paint(t.g.prompt, Terminal.CYAN) + " ";
+        return t.paint(t.g.prompt, on ? Terminal.CYAN : Terminal.RED, Terminal.BOLD) + " ";
     }
 
     // ================================================================== dispatch
@@ -235,8 +241,12 @@ public class ConsoleUI {
                 break;
             case "history":   history(); break;
             case "stats":     stats(); break;
-            case "clear":     t.clearScreen(); HelpPrinter.banner(t); status(); t.println(); break;
-            case "reconnect": connect(false); break;
+            case "ping":      ping(); break;
+            case "clear":
+                t.clearScreen();
+                HelpPrinter.banner(t, host + ":" + port, client.isConnected());
+                break;
+            case "reconnect": reconnect(); break;
             case "connect":   switchServer(arg); break;
             default:          break;
         }
@@ -244,7 +254,7 @@ public class ConsoleUI {
     }
 
     private static final String[] COMMANDS = {
-        "help", "suggest", "history", "stats", "connect", "reconnect", "clear", "quit"
+        "help", "suggest", "history", "stats", "ping", "connect", "reconnect", "clear", "quit"
     };
 
     /** Exact name, alias or unique prefix -> command name; prints an error and returns null otherwise. */
@@ -296,12 +306,22 @@ public class ConsoleUI {
                 remember(head, true, ms);
                 return true;
             }
-            case NOT_FOUND:
-                t.println("  " + t.paint(t.g.ko + " " + r.getContent(), Terminal.YELLOW));
-                showSuggestions(r.getSuggestions(), "did you mean");
+            case NOT_FOUND: {
+                suggestions.set(r.getSuggestions());
+                List<String> body = new ArrayList<>();
+                body.add(t.paint(r.getContent(), Terminal.YELLOW));
+                if (suggestions.isEmpty()) {
+                    body.add(t.paint("No close word either. Check the spelling, or try another term.", Terminal.GRAY));
+                } else {
+                    body.add("");
+                    body.add(t.paint("Did you mean   ", Terminal.GRAY) + suggestions.render(t));
+                }
+                t.card(word.trim(), new String[] { Terminal.BOLD }, "not found", Terminal.YELLOW, body);
+                if (!suggestions.isEmpty()) hint("type a number to open a suggestion");
                 notFound++;
                 remember(word, false, ms);
                 return false;
+            }
             default:
                 serverError(r);
                 return false;
@@ -320,34 +340,55 @@ public class ConsoleUI {
             return;
         }
         suggests++;
-        t.println("  " + t.paint("?", Terminal.MAGENTA, Terminal.BOLD) + " "
-                + t.paint("Words close to " + quote(word.trim()), Terminal.GRAY));
-        showSuggestions(r.getSuggestions(), "");
+        suggestions.set(r.getSuggestions());
+        List<String> body = new ArrayList<>();
+        body.add(suggestions.isEmpty()
+                ? t.paint("No close word in the dictionary.", Terminal.GRAY)
+                : suggestions.render(t));
+        t.card("close to " + quote(word.trim()), new String[] { Terminal.BOLD }, "suggestions",
+                Terminal.MAGENTA, body);
+        if (!suggestions.isEmpty()) hint("type a number to open a suggestion");
     }
 
-    private void showSuggestions(List<String> list, String label) {
-        suggestions.set(list);
-        if (suggestions.isEmpty()) {
-            t.println("    " + t.paint("No close word in the dictionary.", Terminal.GRAY));
+    /** Prints a found definition as a card. */
+    private void definition(String head, String def, long ms) {
+        List<String> body = new ArrayList<>();
+        for (String l : Terminal.wrap(def, t.cardTextWidth())) body.add(l);
+        t.card(head, new String[] { Terminal.CYAN, Terminal.BOLD }, ms + " ms", Terminal.CYAN, body);
+        if (found == 0) {
+            hint(t.g.enter + " look up another word  " + t.g.dot + "  ?word for close words  "
+                    + t.g.dot + "  /help");
+        } else {
             t.println();
-            return;
         }
-        t.println("    " + (label.isEmpty() ? "" : t.paint(label, Terminal.GRAY) + "  ") + suggestions.render(t));
-        t.println("    " + t.paint("type a number to open it", Terminal.GRAY, Terminal.ITALIC));
+    }
+
+    /** Small grey line under a card. */
+    private void hint(String text) {
+        t.println("    " + t.paint(text, Terminal.GRAY, Terminal.ITALIC));
         t.println();
     }
 
-    /** Prints a found definition as a titled block. */
-    private void definition(String head, String def, long ms) {
-        int w = t.width() - 4;
-        String time = ms + " ms";
-        int gap = Math.max(2, w - head.length() - time.length());
-        t.println("  " + t.paint(head, Terminal.CYAN, Terminal.BOLD)
-                + Terminal.repeat(" ", gap) + t.paint(time, Terminal.GRAY));
-        String bar = t.paint(t.g.bar, Terminal.CYAN);
-        for (String l : Terminal.wrap(def, w - 2)) {
-            t.println("  " + bar + " " + l);
-        }
+    /** /ping : round-trip time to the server. */
+    private void ping() {
+        long start = System.nanoTime();
+        Response r = call(new Call() {
+            public Response run(DictionaryClient c) throws ClientException { return c.ping(); }
+        });
+        if (r == null) return;
+        long ms = (System.nanoTime() - start) / 1_000_000;
+        t.println();
+        t.println("  " + t.paint(t.g.on, Terminal.GREEN) + " " + t.paint(host + ":" + port, Terminal.BOLD)
+                + t.paint("  answered in " + ms + " ms", Terminal.GRAY));
+        t.println();
+    }
+
+    /** Explains why the CLI is offline at startup. */
+    private void offline(String problem) {
+        t.println("  " + t.paint(t.g.off + " " + problem, Terminal.RED));
+        t.println("    " + t.paint("Start the server with ", Terminal.GRAY)
+                + t.paint("java -cp out server.DictionaryServer", Terminal.BOLD)
+                + t.paint(", then just type a word.", Terminal.GRAY));
         t.println();
     }
 
@@ -358,8 +399,7 @@ public class ConsoleUI {
             t.println();
             return;
         }
-        t.println("  " + t.paint("HISTORY", Terminal.MAGENTA, Terminal.BOLD)
-                + t.paint("  last " + history.size(), Terminal.GRAY));
+        section("History", "last " + history.size());
         for (Entry e : history) {
             String mark = e.found ? t.paint(t.g.ok, Terminal.GREEN) : t.paint(t.g.ko, Terminal.YELLOW);
             t.println("    " + t.paint(e.time, Terminal.GRAY) + "  " + mark + "  "
@@ -372,7 +412,7 @@ public class ConsoleUI {
         int lookups = found + notFound;
         long secs = (System.currentTimeMillis() - startedAt) / 1000;
         t.println();
-        t.println("  " + t.paint("SESSION", Terminal.MAGENTA, Terminal.BOLD));
+        section("Session", "");
         stat("server", host + ":" + port + "  " + (client.isConnected()
                 ? t.paint(t.g.on + " online", Terminal.GREEN) : t.paint(t.g.off + " offline", Terminal.RED)));
         stat("duration", String.format(Locale.ROOT, "%d min %02d s", secs / 60, secs % 60));
@@ -383,6 +423,13 @@ public class ConsoleUI {
         stat("errors", String.valueOf(errors));
         stat("avg time", lookups == 0 ? "-" : (totalMs / lookups) + " ms");
         t.println();
+    }
+
+    /** "  History ───────────────────── last 3" */
+    private void section(String title, String right) {
+        int fill = Math.max(2, t.cardWidth() - title.length() - right.length() - 2);
+        t.println("  " + t.paint(title, Terminal.MAGENTA, Terminal.BOLD) + " "
+                + t.paint(Terminal.repeat(t.g.h, fill), Terminal.GRAY) + " " + t.paint(right, Terminal.GRAY));
     }
 
     private void stat(String label, String value) {
@@ -397,21 +444,18 @@ public class ConsoleUI {
 
     // ================================================================== connection
 
-    /** Opens (or reopens) the connection and prints the status line. */
-    private void connect(boolean startup) {
+    /** /reconnect : reopens the connection and prints the result. */
+    private void reconnect() {
+        t.println();
         try {
             if (client.isConnected()) client.close();
             client.connect();
             everConnected = true;
             status();
+            t.println();
         } catch (ClientException e) {
-            t.println("  " + t.paint(t.g.off + " Offline", Terminal.RED, Terminal.BOLD)
-                    + t.paint("  " + e.getMessage(), Terminal.RED));
-            t.println("    " + t.paint("Start it with ", Terminal.GRAY)
-                    + t.paint("java -cp out server.DictionaryServer", Terminal.BOLD)
-                    + t.paint(startup ? " - your next lookup will reconnect." : ", then /reconnect.", Terminal.GRAY));
+            offline(e.getMessage());
         }
-        if (!startup) t.println();
     }
 
     private void status() {

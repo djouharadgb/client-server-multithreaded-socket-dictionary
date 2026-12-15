@@ -40,22 +40,22 @@ final class Terminal {
     static final String GRAY = "90";
 
     private static final String ESC = "\u001b[";
-    private static final String UNICODE_SAMPLE = "─│╭╮╰╯▎●○›✓✗◆·…→«»";
+    private static final String UNICODE_SAMPLE = "─│╭╮╰╯▎●○❯✓✗◆·…→«»↵";
 
     /** Symbols, in a Unicode and an ASCII flavour. */
     static final class Glyphs {
-        final String h, v, tl, tr, bl, br, bar, on, off, prompt, ok, ko, diamond, dot, arrow, ellipsis;
+        final String h, v, tl, tr, bl, br, bar, on, off, prompt, ok, ko, diamond, dot, arrow, ellipsis, enter;
 
         private Glyphs(String... s) {
             h = s[0]; v = s[1]; tl = s[2]; tr = s[3]; bl = s[4]; br = s[5]; bar = s[6]; on = s[7];
             off = s[8]; prompt = s[9]; ok = s[10]; ko = s[11]; diamond = s[12]; dot = s[13];
-            arrow = s[14]; ellipsis = s[15];
+            arrow = s[14]; ellipsis = s[15]; enter = s[16];
         }
 
         static final Glyphs UNICODE = new Glyphs(
-                "─", "│", "╭", "╮", "╰", "╯", "▎", "●", "○", "›", "✓", "✗", "◆", "·", "→", "…");
+                "─", "│", "╭", "╮", "╰", "╯", "▎", "●", "○", "❯", "✓", "✗", "◆", "·", "→", "…", "↵");
         static final Glyphs ASCII = new Glyphs(
-                "-", "|", "+", "+", "+", "+", "|", "*", "o", ">", "+", "x", "#", "-", "->", "...");
+                "-", "|", "+", "+", "+", "+", "|", "*", "o", ">", "+", "x", "#", "-", "->", "...", "Enter");
     }
 
     final Glyphs g;
@@ -171,6 +171,48 @@ final class Terminal {
         } catch (IOException e) {
             return null;
         }
+    }
+
+    // ------------------------------------------------------------------ cards
+
+    /** Total width of a card, border included. */
+    int cardWidth() { return Math.min(width(), 84) - 2; }
+
+    /** Width available for the text inside a card. */
+    int cardTextWidth() { return cardWidth() - 4; }
+
+    /**
+     * Prints a framed block:
+     * <pre>
+     *   ╭─ title ─────────────────── right ─╮
+     *   │ line                              │
+     *   ╰───────────────────────────────────╯
+     * </pre>
+     * Lines may contain colours; they must already fit in {@link #cardTextWidth()}.
+     */
+    void card(String title, String[] titleStyle, String right, String border, List<String> lines) {
+        int total = cardWidth();
+        int rightLen = right.isEmpty() ? 0 : right.length() + 2;
+        int fill = Math.max(1, total - 4 - (title.length() + 2) - rightLen);
+        String b = border;
+        StringBuilder top = new StringBuilder("  ");
+        top.append(paint(g.tl + g.h, b)).append(' ').append(paint(title, titleStyle)).append(' ')
+           .append(paint(repeat(g.h, fill), b));
+        if (!right.isEmpty()) top.append(' ').append(paint(right, GRAY)).append(' ');
+        top.append(paint(g.h + g.tr, b));
+        println(top.toString());
+
+        String side = paint(g.v, b);
+        for (String line : lines) {
+            int pad = Math.max(0, total - 4 - visible(line));
+            println("  " + side + " " + line + repeat(" ", pad) + " " + side);
+        }
+        println("  " + paint(g.bl + repeat(g.h, total - 2) + g.br, b));
+    }
+
+    /** Length of a string as displayed (ANSI codes removed). */
+    static int visible(String s) {
+        return s.replaceAll("\u001b\\[[0-9;]*m", "").length();
     }
 
     // ------------------------------------------------------------------ text helpers
