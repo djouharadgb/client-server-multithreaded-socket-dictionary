@@ -1,4 +1,4 @@
-# CLI: Networks Dictionary
+# CLI: CS Dictionary
 
 Terminal client of the dictionary. It talks to the server through `client.DictionaryClient`
 (protocol DRP v1) and works on Linux, macOS and Windows.

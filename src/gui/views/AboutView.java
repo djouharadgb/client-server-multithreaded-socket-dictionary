@@ -34,7 +34,7 @@ public class AboutView extends JPanel {
 
         col.add(new TextBlock("ABOUT", Theme.label(11.5f), Theme.ACCENT), 0);
         col.add(new TextBlock("Dictionnaire", Theme.serif(40f), Theme.INK).lineHeight(1.15f), 10);
-        col.add(new TextBlock("A remote dictionary built for the network programming course. You type a word, "
+        col.add(new TextBlock("A remote computer science dictionary, built for the network programming course. You type a word, "
                 + "the client sends it to a server through a TCP socket, and the server answers with the "
                 + "definition it finds in its dictionary file.", Theme.sans(17f), Theme.INK_SOFT)
                 .lineHeight(1.6f).measure(600), 14);

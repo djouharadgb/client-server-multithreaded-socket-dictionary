@@ -6,14 +6,14 @@ package cli;
 public final class HelpPrinter {
 
     static final String VERSION = "1.0";
-    static final String NAME = "Networks Dictionary";
+    static final String NAME = "CS Dictionary";
 
     private HelpPrinter() { }
 
     /**
      * Header: app name on the left, live server status on the right, then a rule.
      * <pre>
-     *   ◆ Networks Dictionary                          ● localhost:5000
+     *   ◆ CS Dictionary                                ● localhost:5000
      *   ────────────────────────────────────────────────────────────────
      * </pre>
      */
@@ -32,11 +32,11 @@ public final class HelpPrinter {
     /** Friendly first lines, with a few words to try. */
     static void welcome(Terminal t) {
         t.println("  " + t.paint("Welcome!", Terminal.BOLD)
-                + " Type a networking term and press Enter to read its definition.");
+                + " Type a computer science term and press Enter to read its definition.");
         String dot = t.paint("  " + t.g.dot + "  ", Terminal.GRAY);
         String left = "  " + t.paint("Try  ", Terminal.GRAY)
-                + t.paint("socket", Terminal.CYAN) + dot + t.paint("TCP", Terminal.CYAN) + dot
-                + t.paint("client-serveur", Terminal.CYAN);
+                + t.paint("algorithme", Terminal.CYAN) + dot + t.paint("socket", Terminal.CYAN) + dot
+                + t.paint("thread", Terminal.CYAN);
         String right = t.paint("/help", Terminal.CYAN) + t.paint("  all commands", Terminal.GRAY);
         int gap = Math.max(3, t.cardWidth() + 2 - Terminal.visible(left) - Terminal.visible(right));
         t.println(left + Terminal.repeat(" ", gap) + right);
@@ -67,8 +67,8 @@ public final class HelpPrinter {
                 + t.paint("/hist", Terminal.CYAN) + t.paint(", ", Terminal.GRAY)
                 + t.paint("/q", Terminal.CYAN) + t.paint(" ...", Terminal.GRAY));
         t.println("    " + t.paint("Try: ", Terminal.GRAY)
+                + t.paint("algorithme", Terminal.BOLD) + "   "
                 + t.paint("socket", Terminal.BOLD) + "   "
-                + t.paint("client-serveur", Terminal.BOLD) + "   "
                 + t.paint("protocol", Terminal.BOLD) + "   "
                 + t.paint("?tcp", Terminal.BOLD));
         t.println();

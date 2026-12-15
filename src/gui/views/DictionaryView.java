@@ -40,7 +40,7 @@ import gui.theme.Theme;
  */
 public class DictionaryView extends JPanel {
 
-    private static final String[] EXAMPLES = { "socket", "TCP", "client-serveur", "protocole", "thread" };
+    private static final String[] EXAMPLES = { "algorithme", "socket", "récursivité", "thread", "compilateur" };
     private static final int LOADING_DELAY_MS = 160;    // no spinner flash for instant answers
 
     private final DictionaryService service;
