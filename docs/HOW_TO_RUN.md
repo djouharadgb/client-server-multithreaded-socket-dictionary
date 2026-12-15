@@ -65,6 +65,19 @@ Windows (expect `Count : 90`):
 ```
 Start the server with more threads (`... DictionaryServer 5000 50`) so clients don't wait in the queue.
 
+## 6. Automated tests
+
+The `tests/` folder compiles everything, starts the real server in a separate process and runs
+37 edge-case tests (dictionary file, network, protocol) plus 4 load tests. Logs go to `tests/results/`.
+
+| System | Command |
+|---|---|
+| Linux / macOS | `bash tests/run_linux.sh` |
+| Windows | `tests\run_windows.bat` |
+
+Add `--full` to include the 60 s idle-timeout test. Catalogue of the cases and latest results:
+[tests/EdgeCases.md](../tests/EdgeCases.md).
+
 ## Troubleshooting
 
 | Problem | Fix |

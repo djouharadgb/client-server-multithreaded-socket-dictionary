@@ -23,4 +23,8 @@ java -cp out gui.DictionnaireApp              # terminal 2 (or: java -cp out cli
 ```
 
 Full guide (Windows, several computers, load test, troubleshooting): [docs/HOW_TO_RUN.md](docs/HOW_TO_RUN.md).
+
+**Tests:** `bash tests/run_linux.sh` (or `tests\run_windows.bat`) runs 37 edge-case tests and 4 load tests
+against the real server; see [tests/EdgeCases.md](tests/EdgeCases.md).
+
 Client details: [src/cli/README.md](src/cli/README.md), [src/gui/README.md](src/gui/README.md).

@@ -131,7 +131,7 @@ Ce mini-projet réalise un \emph{dictionnaire à distance} : un client envoie un
 
 Au démarrage, le serveur lit et analyse une seule fois le fichier \code{dictionnaire.txt}, un dictionnaire d’informatique de 414 termes, et le garde en mémoire dans une table de hachage. Il accepte ensuite les connexions sur le port 5000 et confie chaque client à un thread d’un pool (\code{ExecutorService}), ce qui permet de servir plusieurs clients en même temps. Les deux côtés échangent des lignes de texte selon un petit protocole que nous avons défini (\emph{DRP v1}) : des commandes (\code{LOOKUP}, \code{SUGGEST}, \code{HELP}, \code{PING}, \code{QUIT}) et des réponses avec un code numérique comme en HTTP (200, 404, 400\dots). Si le mot n’existe pas, le serveur propose les mots les plus proches (distance de Levenshtein).
 
-Nous avons écrit trois clients : un client en ligne de commande, une application de bureau en Swing et un accès brut avec \code{nc}. Les erreurs de fichier, de réseau et de protocole sont toutes gérées. Les tests de charge montrent qu’avec 100 clients simultanés, le pool de threads divise le temps d’attente par 70 par rapport à un serveur à un seul thread.
+Nous avons écrit trois clients : un client en ligne de commande, une application de bureau en Swing et un accès brut avec \code{nc}. Les erreurs de fichier, de réseau et de protocole sont toutes gérées : une batterie de 37 tests automatiques de cas limites et 4 tests de charge, lancée contre le vrai serveur, passe entièrement. Les mesures de charge montrent qu’avec 100 clients simultanés, le pool de threads divise le temps d’attente par 70 par rapport à un serveur à un seul thread.
 
 \medskip
 \textbf{Mots-clés :} programmation réseau, Java, sockets TCP, client/serveur, threads, pool de threads, protocole applicatif, analyse de fichier.
@@ -325,7 +325,7 @@ La figure~\ref{fig:sequence} montre une session complète. Le serveur applique a
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.66\linewidth]{figures/code_server.png}
+\includegraphics[width=0.6\linewidth]{figures/code_server.png}
 \caption{Boucle d’acceptation du serveur : chaque client devient une tâche du pool de threads.}
 \label{fig:code-server}
 \end{figure}
@@ -334,7 +334,7 @@ La figure~\ref{fig:sequence} montre une session complète. Le serveur applique a
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.70\linewidth]{figures/code_handler.png}
+\includegraphics[width=0.64\linewidth]{figures/code_handler.png}
 \caption{\code{ClientHandler} : lecture des requêtes, réponse et gestion des erreurs pour un client.}
 \label{fig:code-handler}
 \end{figure}
@@ -413,7 +413,8 @@ Java Swing & interface graphique de bureau (incluse dans le JDK) \\
 \code{nc} (netcat) / \code{telnet} & tests manuels du protocole, sans client Java \\
 Git et GitHub & gestion des versions et travail en équipe \\
 Fedora Linux, Windows & systèmes d’exploitation pris en charge (commandes pour les deux dans le guide d’exécution) \\
-Python (matplotlib) & tracé des graphiques des tests de charge \\
+Batterie de tests Java, scripts \code{bash} et \code{.bat} & tests automatiques contre le vrai serveur, sous Linux et Windows \\
+Python (matplotlib) & tracé des graphiques des mesures de charge \\
 \bottomrule
 \end{tabularx}
 \caption{Logiciels, bibliothèques et technologies employés.}
@@ -437,7 +438,7 @@ La figure~\ref{fig:term-server} montre une exécution du serveur. Il charge 414 
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\linewidth]{figures/term_server.png}
+\includegraphics[width=0.86\linewidth]{figures/term_server.png}
 \caption{Journal du serveur (extrait) : démarrage, deux clients successifs servis par \code{worker-1} et \code{worker-2}, puis arrêt propre.}
 \label{fig:term-server}
 \end{figure}
@@ -446,7 +447,7 @@ La figure~\ref{fig:term-protocol} montre les mêmes échanges vus du côté clie
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.80\linewidth]{figures/term_protocol.png}
+\includegraphics[width=0.68\linewidth]{figures/term_protocol.png}
 \caption{Test du protocole à la main avec \code{nc} (le symbole $\rightarrowtail$ marque la tabulation avant les suggestions).}
 \label{fig:term-protocol}
 \end{figure}
@@ -497,65 +498,61 @@ La figure~\ref{fig:gui} montre les principaux écrans de l’application Swing. 
 
 \section{Gestion des erreurs}
 
-Nous avons provoqué volontairement les erreurs principales (figure~\ref{fig:errors} et tableau~\ref{tab:erreurs}). Dans tous les cas, le programme affiche un message clair et ne plante pas. Les fichiers de test (\code{test\_vide.txt}, \code{test\_ansi.txt}, \code{test\_mal\_forme.txt}, \code{test\_doublon.txt}\dots) sont fournis avec le projet.
+Nous avons d’abord provoqué à la main les erreurs principales (figure~\ref{fig:errors}). Dans tous les cas, le programme affiche un message clair et ne plante pas. Les fichiers de test (\code{test\_vide.txt}, \code{test\_ansi.txt}, \code{test\_mal\_forme.txt}, \code{test\_doublon.txt}\dots) sont fournis avec le projet. Ces cas, et beaucoup d’autres, sont ensuite vérifiés automatiquement (section~\ref{sec:batterie}).
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.78\linewidth]{figures/term_err_server.png}\\[0.15cm]
-\includegraphics[width=0.78\linewidth]{figures/term_err_client.png}
+\includegraphics[width=0.64\linewidth]{figures/term_err_server.png}\\[0.15cm]
+\includegraphics[width=0.64\linewidth]{figures/term_err_client.png}
 \caption{Erreurs de fichier et de configuration au démarrage du serveur (en haut), et client lancé alors que le serveur est arrêté (en bas).}
 \label{fig:errors}
 \end{figure}
 
+\section{Batterie de tests automatiques}\label{sec:batterie}
+
+Le dossier \code{tests/} contient une batterie de tests écrite en Java, sans bibliothèque externe. Un script (\code{bash tests/run\_linux.sh} ou \code{tests\textbackslash run\_windows.bat}) compile le projet, lance le \emph{vrai} serveur dans un processus séparé, exécute les tests puis l’arrête. \code{EdgeCaseTests} contient 37 cas limites ; un client « brut » (\code{RawClient}) y envoie exactement les octets voulus (ligne vide, caractères de contrôle, UTF-8 invalide, ligne de 2 millions de caractères, coupure brutale\dots). \code{LoadTest} lance $N$ clients en parallèle et \textbf{compare chaque réponse reçue à celle calculée localement} par la classe \code{Dictionary} : on vérifie ainsi qu’aucun client ne reçoit la réponse d’un autre. Chaque exécution est enregistrée dans \code{tests/results/} (tableau~\ref{tab:tests}, figure~\ref{fig:tests}).
+
 \begin{table}[!htbp]
 \centering\small
-\begin{tabularx}{\linewidth}{@{}Y Y@{}}
+\begin{tabularx}{\linewidth}{@{}l Y c@{}}
 \toprule
-Situation testée & Comportement obtenu \\
+Famille & Ce qui est testé & Réussis \\
 \midrule
-Fichier absent, vide, ou pas en UTF-8 & le serveur refuse de démarrer, avec la cause exacte \\
-Lignes mal formées ou doublons & lignes ignorées, avertissement avec le numéro de ligne \\
-Port invalide ou déjà utilisé & message d’erreur et arrêt, sans exception affichée \\
-Commande inconnue, argument manquant ou en trop & réponse 401 ou 400, la connexion reste ouverte \\
-Mot vide ou de plus de 100 caractères & réponse 400 \\
-Client inactif pendant 60\,s & déconnexion par le serveur ; le client se reconnecte seul \\
-Client fermé brutalement & le thread se libère, les autres clients ne sont pas touchés \\
-Serveur arrêté ou redémarré & client « hors ligne », puis reconnexion automatique \\
-Serveur saturé & le client abandonne après 5\,s (« \emph{Server did not answer in time} ») \\
+F1--F9 : fichier & absent, vide, commentaires seuls, encodage ANSI, dossier, lignes mal formées, doublons, arguments invalides, vrai dictionnaire (414 mots, aucun avertissement) & 9 / 9 \\
+R1--R8 : réseau & port occupé, serveur absent, hôte inconnu, clients coupés brutalement, arrêt et redémarrage du serveur, serveur muet (abandon après 5\,s), réponse tardive, inactivité de 60\,s & 8 / 8 \\
+P1--P20 : protocole & ligne vide, argument manquant ou en trop, commande inconnue, mot de 100/101 caractères, ligne de 512/513 caractères, caractères de contrôle, casse, accents et tirets, Unicode, UTF-8 invalide, fins de ligne \code{\textbackslash r\textbackslash n}, requêtes enchaînées, vocabulaire d’informatique & 20 / 20 \\
+L1--L2 : charge & 20 clients $\times$ 50 requêtes puis 100 clients $\times$ 20 requêtes (pool de 10) : 3\,000 réponses, toutes exactes ; jusqu’à 3\,800 requêtes/s & 2 / 2 \\
+L3--L4 : capacité & 20 clients connectés en même temps : tous servis avec 20 threads ; avec 10 threads, 10 servis et 10 en attente qui expirent, comme prévu & 2 / 2 \\
 \bottomrule
 \end{tabularx}
-\caption{Cas d’erreur testés et réaction de l’application.}
-\label{tab:erreurs}
+\caption{Batterie de tests automatiques : exécution complète (\code{--full}) sous Fedora Linux, OpenJDK~25.}
+\label{tab:tests}
 \end{table}
-
-\section{Tests de charge}
-
-Pour mesurer l’apport des threads, nous avons écrit un petit programme de test qui lance $N$ clients en même temps (de 1 à 100). Chaque client se connecte, cherche 5 mots avec une pause de 20\,ms entre deux mots (comme un utilisateur qui lit la réponse), puis envoie \code{QUIT}. Nous avons répété l’essai avec un pool de 1, 10 et 50 threads, trois fois chacun, et gardé la médiane. Machine : AMD Ryzen~5 8645HS (12 threads logiques), 14\,Go de RAM, Fedora Linux, OpenJDK~25. Aucune requête n’a échoué.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\linewidth]{figures/charge_pool.png}
+\includegraphics[width=0.76\linewidth]{figures/term_tests.png}
+\caption{Résumé du journal des 37 cas limites, enregistré par la batterie de tests.}
+\label{fig:tests}
+\end{figure}
+
+\paragraph{Un défaut révélé par les tests.} Le test R7 simule un serveur qui répond après 6,5\,s. Le client abandonnait bien après 5\,s, mais gardait la connexion ouverte : la réponse tardive était alors lue comme réponse à la requête \emph{suivante}, et l’utilisateur voyait la définition d’un autre mot. Nous avons corrigé \code{Connection.readLine()} : après un délai dépassé, le client ferme la connexion. Le terminal et l’application Swing se reconnectent alors seuls et renvoient la requête. Depuis cette correction, les 37 tests passent.
+
+\section{Mesures : effet du pool de threads}
+
+Pour mesurer l’apport des threads, nous avons écrit un petit programme de test qui lance $N$ clients en même temps (de 1 à 100). Chaque client se connecte, cherche 5 mots avec une pause de 20\,ms entre deux mots (comme un utilisateur qui lit la réponse), puis envoie \code{QUIT}. Nous avons répété l’essai avec un pool de 1, 10 et 50 threads, trois fois chacun, et gardé la médiane (figure~\ref{fig:charge}). Machine : AMD Ryzen~5 8645HS (12 threads logiques), 14\,Go de RAM, Fedora Linux, OpenJDK~25. Aucune requête n’a échoué.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/charge_pool.png}
 \caption{Effet de la taille du pool : (a) temps moyen qu’un client attend avant sa première réponse (échelle logarithmique) ; (b) nombre de requêtes traitées par seconde.}
 \label{fig:charge}
 \end{figure}
 
-\begin{table}[!htbp]
-\centering\small
-\input{tables/charge.tex}
-\caption{Attente moyenne avant la première réponse et temps total pour servir tous les clients (médiane de 3 essais).}
-\label{tab:charge}
-\end{table}
 
-\paragraph{Analyse.} Un thread reste attaché à un client pendant toute sa session. Avec un seul thread, les clients sont donc servis l’un après l’autre : le temps total croît linéairement (10,3\,s pour 100 clients) et le débit plafonne à environ 49 requêtes par seconde. Avec 100 clients, l’attente moyenne dépasse 5\,s, le délai de lecture de notre client : un vrai client abandonnerait. Avec 10 threads, l’attente reste faible jusqu’à 10 clients, puis les suivants attendent qu’un thread se libère. Avec 50 threads, 100 clients sont servis en 0,23\,s et l’attente moyenne n’est que de 75\,ms : c’est 70 fois mieux qu’avec un seul thread. Le choix de la taille du pool dépend donc du nombre de clients attendus ; elle se règle au lancement (\code{DictionaryServer 5000 50}).
+\paragraph{Analyse.} Un thread reste attaché à un client pendant toute sa session. Avec un seul thread, les clients sont donc servis l’un après l’autre : le temps total croît linéairement (10,3\,s pour 100 clients) et le débit plafonne à environ 49 requêtes par seconde. Avec 100 clients, l’attente moyenne dépasse 5\,s, le délai de lecture de notre client : un vrai client abandonnerait, exactement comme dans le test L4. Avec 10 threads, l’attente reste faible jusqu’à 10 clients, puis les suivants attendent qu’un thread se libère. Avec 50 threads, 100 clients sont servis en 0,23\,s et l’attente moyenne n’est que de 75\,ms : c’est 70 fois mieux qu’avec un seul thread. Le choix de la taille du pool dépend donc du nombre de clients attendus ; elle se règle au lancement (\code{DictionaryServer 5000 50}).
 
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.55\linewidth]{figures/latence_brute.png}
-\caption{Temps d’une requête \code{LOOKUP} quand les clients envoient 200 requêtes sans pause (pool de 50 threads).}
-\label{fig:latence}
-\end{figure}
-
-Sans pause entre les requêtes (figure~\ref{fig:latence}), une recherche prend en moyenne 0,07\,ms avec un client et 0,59\,ms avec 100 clients simultanés ; le serveur traite alors plus de 100\,000 requêtes par seconde. La recherche dans la table de hachage est donc négligeable : ce qui limite le serveur, c’est le nombre de clients qu’il peut garder ouverts en même temps, pas le temps de recherche.
+Sans pause entre les requêtes, une recherche prend en moyenne 0,07\,ms avec un client et 0,59\,ms avec 100 clients simultanés (pool de 50 threads) ; le serveur traite alors plus de 100\,000 requêtes par seconde. La recherche dans la table de hachage est donc négligeable : ce qui limite le serveur, c’est le nombre de clients qu’il peut garder ouverts en même temps, pas le temps de recherche.
 
 %==============================================================================
 %                              CONCLUSION
@@ -565,7 +562,7 @@ Sans pause entre les requêtes (figure~\ref{fig:latence}), une recherche prend e
 
 Nous avons réalisé un dictionnaire à distance complet en Java. Le serveur lit et analyse un fichier dictionnaire, accepte les connexions sur un socket TCP et sert plusieurs clients en parallèle grâce à un pool de threads. Le client se connecte, envoie des mots et affiche les définitions, en terminal ou dans une application de bureau. Un protocole texte, avec des codes de réponse, encadre les échanges, et les erreurs de fichier, de réseau et de protocole sont toutes traitées sans arrêter le serveur.
 
-Les tests confirment chaque point de la liste de vérification : le serveur démarre, les clients se connectent, les échanges fonctionnent, les erreurs sont prises en charge, et le pool de threads réduit fortement l’attente quand de nombreux clients arrivent en même temps.
+Une batterie de 37 tests de cas limites et 4 tests de charge, exécutée contre le vrai serveur, confirme chaque point de la liste de vérification : le serveur démarre, les clients se connectent, les échanges fonctionnent et les erreurs sont prises en charge. Elle a aussi révélé un défaut réel (une réponse tardive lue comme réponse à la requête suivante), que nous avons corrigé. Enfin, les mesures montrent que le pool de threads réduit fortement l’attente quand de nombreux clients arrivent en même temps.
 
 \paragraph{Améliorations possibles.}
 \begin{compactitem}
