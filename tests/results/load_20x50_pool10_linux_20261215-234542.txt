@@ -1,0 +1,53 @@
+=== load_20x50_pool10 ===
+Date    : 2026-12-15 23:45:42
+Systeme : Linux 7.3.6-200.fc44.x86_64 (amd64)
+Java    : 25.0.5 (Red Hat, Inc.)
+
+Serveur lance par le test : port 41091, pool = 10 threads
+Scenario : 20 clients en parallele x 50 requetes (414 mots dans le dictionnaire)
+
+20 clients prets, depart simultane...
+
+Client | connecte | requetes OK | echecs | reponses fausses | latence moy. (ms) | max (ms)
+-------+----------+-------------+--------+------------------+-------------------+---------
+     1 |      oui |          50 |      0 |                0 |              4.83 |  214.57
+     2 |      oui |          50 |      0 |                0 |              3.06 |  103.47
+     3 |      oui |          50 |      0 |                0 |              3.09 |  104.68
+     4 |      oui |          50 |      0 |                0 |              4.81 |  215.02
+     5 |      oui |          50 |      0 |                0 |              4.91 |  214.29
+     6 |      oui |          50 |      0 |                0 |              4.93 |  219.61
+     7 |      oui |          50 |      0 |                0 |              2.87 |  102.03
+     8 |      oui |          50 |      0 |                0 |              2.99 |  104.16
+     9 |      oui |          50 |      0 |                0 |              3.01 |  103.44
+    10 |      oui |          50 |      0 |                0 |              4.73 |  214.99
+    11 |      oui |          50 |      0 |                0 |              4.86 |  217.06
+    12 |      oui |          50 |      0 |                0 |              2.95 |  104.06
+    13 |      oui |          50 |      0 |                0 |              4.91 |  215.14
+    14 |      oui |          50 |      0 |                0 |              2.96 |  103.44
+    15 |      oui |          50 |      0 |                0 |              4.92 |  216.66
+    16 |      oui |          50 |      0 |                0 |              4.86 |  215.91
+    17 |      oui |          50 |      0 |                0 |              3.02 |  103.47
+    18 |      oui |          50 |      0 |                0 |              2.97 |  103.47
+    19 |      oui |          50 |      0 |                0 |              4.87 |  216.65
+    20 |      oui |          50 |      0 |                0 |              2.98 |  103.46
+
+
+---------- SYNTHESE ----------
+Clients entierement servis : 20 / 20
+Requetes reussies          : 1000   (echecs : 0, reponses fausses : 0)
+Duree totale               : 0.26 s
+Debit                      : 3801 requetes/s
+Latence (ms)               : min 0.10 | mediane 0.56 | p95 1.88 | max 219.61
+
+---------- JOURNAL DU SERVEUR ----------
+PING apres la charge          : 212 PONG   [OK]
+Connexions acceptees          : 21   (attendu 21 : les clients + le PING)
+Deconnexions                  : 21
+Pic de connexions ouvertes    : 20
+Threads du pool utilises      : 10 (sur 10)
+Erreurs dans le journal       : aucune   [OK]
+Arret propre                  : [shutdown-hook] Serveur arrêté. Clients servis au total : 21   [OK]
+
+Attendu : 20 client(s) entierement servi(s) -> obtenu 20
+RESULTAT : PASS
+Journal : /home/nesrine/Music/ProgRes/Project/client-server-multithreaded-socket-dictionary/tests/results/load_20x50_pool10_linux_20261215-234542.txt

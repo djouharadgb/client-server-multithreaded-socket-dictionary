@@ -1,0 +1,317 @@
+=== edge-cases ===
+Date    : 2026-12-15 23:44:28
+Systeme : Linux 7.3.6-200.fc44.x86_64 (amd64)
+Java    : 25.0.5 (Red Hat, Inc.)
+
+Serveur de test demarre sur le port 46733 (pool = 10)
+
+---------- F : FICHIER DICTIONNAIRE ----------
+[PASS] F1   Fichier dictionnaire absent -> arret propre, message clair  (177 ms)
+         arguments : [41091, 5, src/dictionary/inexistant.txt]
+         serveur : Impossible de charger le dictionnaire : Fichier introuvable : src/dictionary/inexistant.txt
+         code de sortie : 1
+[PASS] F2   Fichier vide (0 octet) -> arret propre  (185 ms)
+         arguments : [33181, 5, src/dictionary/test_vide.txt]
+         serveur : Impossible de charger le dictionnaire : Le dictionnaire est vide ou illisible
+         code de sortie : 1
+[PASS] F3   Fichier ne contenant que des commentaires -> arret propre  (180 ms)
+         arguments : [34251, 5, src/dictionary/test_commentaires_seuls.txt]
+         serveur : Impossible de charger le dictionnaire : Le dictionnaire est vide ou illisible
+         code de sortie : 1
+[PASS] F4   Fichier encode en ANSI/Latin-1 (pas UTF-8) -> arret propre  (178 ms)
+         arguments : [43843, 5, src/dictionary/test_ansi.txt]
+         serveur : Impossible de charger le dictionnaire : Encodage invalide (UTF-8 attendu) : src/dictionary/test_ansi.txt
+         code de sortie : 1
+[PASS] F5   Le chemin donne est un dossier -> arret propre  (186 ms)
+         arguments : [40547, 5, src/dictionary]
+         serveur : Impossible de charger le dictionnaire : Ce chemin est un dossier, pas un fichier : src/dictionary
+         code de sortie : 1
+[PASS] F6   Lignes mal formees -> ignorees avec avertissements, le serveur demarre  (78 ms)
+         serveur : [main] [AVERTISSEMENT] Ligne 2 ignorée (séparateur ':' manquant)
+         serveur : [main] [AVERTISSEMENT] Ligne 3 ignorée (mot ou définition vide)
+         serveur : [main] [AVERTISSEMENT] Ligne 4 ignorée (mot ou définition vide)
+         > LOOKUP serveur
+         < 200 serveur : Programme qui traite les requêtes.
+[PASS] F7   Doublon (socket / SOCKET) -> la 1re definition est gardee, avertissement  (73 ms)
+         serveur : [main] [AVERTISSEMENT] Ligne 2 ignorée (doublon : SOCKET)
+         > LOOKUP socket
+         < 200 socket : Premier.
+[PASS] F8   Arguments de ligne de commande invalides -> message d'usage, pas de plantage  (894 ms)
+         arguments : [abc]
+         serveur : Erreur de configuration : Le port et la taille du pool doivent être des nombres entiers.
+         serveur : Usage : java -cp out server.DictionaryServer [port] [poolSize] [fichierDictionnaire]
+         code de sortie : 1
+         arguments : [70000]
+         serveur : Erreur de configuration : Port invalide : 70000 (doit être entre 1 et 65535)
+         serveur : Usage : java -cp out server.DictionaryServer [port] [poolSize] [fichierDictionnaire]
+         code de sortie : 1
+         arguments : [0]
+         serveur : Erreur de configuration : Port invalide : 0 (doit être entre 1 et 65535)
+         serveur : Usage : java -cp out server.DictionaryServer [port] [poolSize] [fichierDictionnaire]
+         code de sortie : 1
+         arguments : [5000, 0]
+         serveur : Erreur de configuration : Taille du pool invalide : 0 (doit être >= 1)
+         serveur : Usage : java -cp out server.DictionaryServer [port] [poolSize] [fichierDictionnaire]
+         code de sortie : 1
+         arguments : [5000, x]
+         serveur : Erreur de configuration : Le port et la taille du pool doivent être des nombres entiers.
+         serveur : Usage : java -cp out server.DictionaryServer [port] [poolSize] [fichierDictionnaire]
+         code de sortie : 1
+[PASS] F9   Dictionnaire reel (src/dictionary/dictionnaire.txt) charge sans avertissement  (0 ms)
+         serveur : [main] Dictionnaire chargé : 414 mots
+---------- R : RESEAU ----------
+[PASS] R1   Port deja utilise (BindException) -> 2e serveur s'arrete proprement, le 1er continue  (281 ms)
+         2e serveur : [main] Dictionnaire chargé : 414 mots
+         2e serveur : Impossible de démarrer le serveur sur le port 44953 : Address already in use
+         > PING
+         < 212 PONG
+[PASS] R2   Connexion refusee (serveur non demarre) -> message clair cote client  (2 ms)
+         ClientException : Server unreachable on localhost:36299 (is the server started?).
+         lookup sans connexion -> ClientException : Not connected to the server.
+[PASS] R3   Nom d'hote inconnu -> message clair, pas de blocage  (4 ms)
+         ClientException : Unknown host: no-such-host.invalid
+         duree : 3 ms
+[PASS] R4   Clients qui disparaissent brutalement (RST, sans donnees, ligne coupee) -> le serveur survit  (412 ms)
+         > LOOKUP socket
+         < 200 socket : Interface logicielle de communication entre une application et la couche transport, identifiée par une adre... (190 caracteres au total)
+         client A : coupure brutale (RST) apres une requete
+         client B : requete envoyee puis coupure sans lire la reponse
+         client C : ligne incomplete (pas de \n) puis fermeture
+         client D : connexion ouverte puis fermee sans rien envoyer
+         > PING
+         < 212 PONG
+[PASS] R5   Arret du serveur avec des clients connectes -> les clients sont informes, reconnexion possible  (460 ms)
+         avant l'arret : lookup(socket) -> OK
+         > PING
+         < 212 PONG
+         > PING
+         < 212 PONG
+         --- arret du serveur (SIGTERM -> shutdown hook) ---
+         serveur : [main] Dictionnaire chargé : 414 mots
+         serveur : [main] Serveur démarré (port=38687, pool=10 threads, dictionnaire=src/dictionary/dictionnaire.txt)
+         serveur : [main] En attente de clients... (Ctrl+C pour arrêter)
+         serveur : [main] Client #1 connecté depuis /127.0.0.1:52750 (1 connecté(s))
+         serveur : [worker-1] Client #1 -> LOOKUP socket
+         serveur : [worker-1] Client #1 <- 200 socket : Interface logicielle de communication entre une application et la couche transport,... (214 caracteres au total)
+         serveur : [main] Client #2 connecté depuis /127.0.0.1:52758 (2 connecté(s))
+         serveur : [main] Client #3 connecté depuis /127.0.0.1:52766 (3 connecté(s))
+         serveur : [worker-2] Client #2 -> PING
+         serveur : [worker-2] Client #2 <- 212 PONG
+         serveur : [worker-3] Client #3 -> PING
+         serveur : [worker-3] Client #3 <- 212 PONG
+         serveur : [shutdown-hook] Arrêt du serveur...
+         serveur : [worker-1] Client #1 déconnecté (1 connecté(s))
+         serveur : [worker-2] Client #2 déconnecté (1 connecté(s))
+         serveur : [worker-3] Client #3 déconnecté (0 connecté(s))
+         serveur : [shutdown-hook] Serveur arrêté. Clients servis au total : 3
+         client brut 1 : EOF
+         client brut 2 : EOF
+         DictionaryClient : Server closed the connection.
+         apres redemarrage + reconnect() : lookup(socket) -> OK
+[PASS] R6   Serveur qui ne repond pas -> le client abandonne apres ~5 s (pas de blocage infini)  (5008 ms)
+         ClientException apres 5005 ms : Server did not answer in time.
+[PASS] R7   Reponse tardive apres un timeout -> la requete suivante ne doit pas recevoir l'ancienne reponse  (5005 ms)
+         requete 1 : Server did not answer in time.
+         apres le timeout, isConnected() = false
+         requete 2 : ClientException Not connected to the server. (acceptable : le client a ferme la connexion)
+[PASS] R8   Client inactif 60 s -> le serveur ferme la connexion sans message et libere le thread  (60046 ms)
+         connexion inactive : EOF apres 60 s
+         > PING
+         < 212 PONG
+---------- P : PROTOCOLE ET SAISIES ----------
+[PASS] P1   Ligne vide / espaces seuls -> 400, la connexion reste ouverte  (1 ms)
+         > 
+         < 400 Commande vide
+         >      
+         < 400 Commande vide
+         > PING
+         < 212 PONG
+[PASS] P2   Saisie vide cote client -> refusee localement, rien n'est envoye  (0 ms)
+         lookup() -> Please enter a word.
+         lookup(   ) -> Please enter a word.
+         lookup(a<TAB>b) -> Invalid word: control characters are not allowed.
+         lookup(a<0x0A>b) -> Invalid word: control characters are not allowed.
+[PASS] P3   Argument manquant ou en trop -> 400  (1 ms)
+         > LOOKUP
+         < 400 LOOKUP necessite un argument
+         > SUGGEST
+         < 400 SUGGEST necessite un argument
+         > HELP extra
+         < 400 HELP n'accepte pas d'argument
+         > PING x
+         < 400 PING n'accepte pas d'argument
+         > QUIT now
+         < 400 QUIT n'accepte pas d'argument
+         > PING
+         < 212 PONG
+[PASS] P4   Commande inconnue (dont une requete HTTP) -> 401, la connexion reste ouverte  (0 ms)
+         > DANCE now
+         < 401 Commande inconnue : DANCE
+         > GET / HTTP/1.1
+         < 401 Commande inconnue : GET
+         > PING
+         < 212 PONG
+[PASS] P5   Limite du mot : 100 caracteres accepte, 101 refuse  (9 ms)
+         > LOOKUP aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+         < 404 Aucune définition pour « aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... (131 caracteres au total)
+         > LOOKUP aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+         < 400 Mot trop long (max 100 caractères)
+[PASS] P6   Limite de la ligne : 512 caracteres traites, 513 refuses  (0 ms)
+         > LOOKUP aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... (512 caracteres au total)
+         < 400 Mot trop long (max 100 caractères)
+         > LOOKUP aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... (513 caracteres au total)
+         < 400 Ligne trop longue (max 512)
+         > PING
+         < 212 PONG
+[PASS] P7   Ligne geante (2 millions de caracteres) -> 400, le serveur survit  (48 ms)
+         > LOOKUP xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... (2000007 caracteres au total)
+         < 400 Ligne trop longue (max 512)
+         > PING
+         < 212 PONG
+[PASS] P8   Caracteres de controle (tabulation, NUL, sequence ANSI) -> 400  (1 ms)
+         > LOOKUP soc<TAB>ket
+         < 400 Caracteres de controle interdits
+         > LOOKUP a<0x00>b
+         < 400 Caracteres de controle interdits
+         > LOOKUP <0x1B>[31mrouge
+         < 400 Caracteres de controle interdits
+         > PING
+         < 212 PONG
+[PASS] P9   Insensible a la casse (mot et commande)  (0 ms)
+         > LOOKUP socket
+         < 200 socket : Interface logicielle de communication entre une application et la couche transport, identifiée par une adre... (190 caracteres au total)
+         > LOOKUP SOCKET
+         < 200 socket : Interface logicielle de communication entre une application et la couche transport, identifiée par une adre... (190 caracteres au total)
+         > LOOKUP SoCkEt
+         < 200 socket : Interface logicielle de communication entre une application et la couche transport, identifiée par une adre... (190 caracteres au total)
+         > lookup socket
+         < 200 socket : Interface logicielle de communication entre une application et la couche transport, identifiée par une adre... (190 caracteres au total)
+         > ping
+         < 212 PONG
+[PASS] P10  Accents, tirets, apostrophes typographiques ignores a la recherche  (1 ms)
+         > LOOKUP réseau informatique
+         < 200 réseau informatique : Ensemble d'équipements reliés pour échanger des données et partager des ressources.
+         > LOOKUP reseau informatique
+         < 200 réseau informatique : Ensemble d'équipements reliés pour échanger des données et partager des ressources.
+         > LOOKUP RÉSEAU INFORMATIQUE
+         < 200 réseau informatique : Ensemble d'équipements reliés pour échanger des données et partager des ressources.
+         > LOOKUP client-serveur
+         < 200 client-serveur : Architecture où le client demande un service et le serveur reçoit la requête, la traite et renvoie ... (132 caracteres au total)
+         > LOOKUP client serveur
+         < 200 client-serveur : Architecture où le client demande un service et le serveur reçoit la requête, la traite et renvoie ... (132 caracteres au total)
+         > LOOKUP pair a pair
+         < 200 pair-à-pair : Architecture décentralisée où chaque participant peut être à la fois client et fournisseur.
+         > LOOKUP transparence d’acces
+         < 200 transparence d'accès : Accès identique à une ressource, qu'elle soit locale ou distante.
+[PASS] P11  Espaces superflus (debut, fin, entre les mots) ignores  (0 ms)
+         > LOOKUP serveur
+         < 200 serveur : Programme qui attend, traite les requêtes des clients et leur renvoie une réponse.
+         >    lookup     serveur   
+         < 200 serveur : Programme qui attend, traite les requêtes des clients et leur renvoie une réponse.
+         > LOOKUP    réseau      informatique
+         < 200 réseau informatique : Ensemble d'équipements reliés pour échanger des données et partager des ressources.
+[PASS] P12  Mot inconnu -> 404 avec suggestions (distance de Levenshtein)  (3 ms)
+         > LOOKUP protocol
+         < 404 Aucune définition pour « protocol »<TAB>protocole
+         > LOOKUP blockchain
+         < 404 Aucune définition pour « blockchain »
+         > LOOKUP xyzxyz
+         < 404 Aucune définition pour « xyzxyz »
+[PASS] P13  SUGGEST -> 210 et liste de mots proches  (1 ms)
+         > SUGGEST protocl
+         < 210<TAB>protocole
+         > SUGGEST socket
+         < 210<TAB>socket
+[PASS] P14  HELP -> 211, PING -> 212  (0 ms)
+         > HELP
+         < 211 LOOKUP <mot> | SUGGEST <mot> | HELP | PING | QUIT
+         > PING
+         < 212 PONG
+[PASS] P15  QUIT -> 221 puis le serveur ferme la connexion et libere le thread  (0 ms)
+         > QUIT
+         < 221 Au revoir
+         apres QUIT : EOF
+[PASS] P16  Unicode (arabe, japonais, emoji) -> 404 sans plantage ; accents corrects dans les definitions  (2 ms)
+         > LOOKUP شبكة
+         < 404 Aucune définition pour « شبكة »
+         > LOOKUP 日本語
+         < 404 Aucune définition pour « 日本語 »
+         > LOOKUP 🙂
+         < 404 Aucune définition pour « 🙂 »
+         > LOOKUP réseau informatique
+         < 200 réseau informatique : Ensemble d'équipements reliés pour échanger des données et partager des ressources.
+         > PING
+         < 212 PONG
+[PASS] P17  Octets UTF-8 invalides -> reponse correcte, pas de plantage  (1 ms)
+         > LOOKUP <0xFF><0xFE>
+         < 404 Aucune définition pour « �� »
+         > PING
+         < 212 PONG
+[PASS] P18  Fins de ligne Windows (\r\n) acceptees  (0 ms)
+         > PING<CR><LF>
+         < 212 PONG
+         > LOOKUP socket<CR><LF>
+         < 200 socket : Interface logicielle de communication entre une application et la couche transport, identifiée par une adre... (190 caracteres au total)
+[PASS] P19  Requetes enchainees dans un seul envoi -> reponses dans le bon ordre  (0 ms)
+         > PING / LOOKUP socket / HELP / PING  (en un seul envoi)
+         < 212 PONG
+         < 200 socket : Interface logicielle de communication entre une application et la couche transport, identifiée par une adre... (190 caracteres au total)
+         < 211 LOOKUP <mot> | SUGGEST <mot> | HELP | PING | QUIT
+         < 212 PONG
+[PASS] P20  Vocabulaire general d'informatique (pas seulement reseau) + homonymes distincts  (1 ms)
+         > LOOKUP algorithme
+         < 200 algorithme : Suite finie et ordonnée d'instructions qui résout un problème en un nombre fini d'étapes.
+         > LOOKUP RÉCURSIVITÉ
+         < 200 récursivité : Technique où une fonction s'appelle elle-même sur un sous-problème plus petit, jusqu'à un cas de base.
+         > LOOKUP compilateur
+         < 200 compilateur : Programme qui traduit le code source en code machine ou en bytecode avant l'exécution.
+         > LOOKUP table de hachage
+         < 200 table de hachage : Structure qui associe des clés à des valeurs grâce à une fonction de hachage ; accès en O(1) en m... (127 caracteres au total)
+         > LOOKUP noyau
+         < 200 noyau : Petite matrice de coefficients utilisée dans une convolution.
+         > LOOKUP noyau du systeme
+         < 200 noyau du système : Cœur du système d'exploitation, qui gère les processus, la mémoire et les périphériques.
+         > SUGGEST compil
+         < 210<TAB>compilateur,cookie
+
+==================== RESUME ====================
+[PASS] F1   Fichier dictionnaire absent -> arret propre, message clair
+[PASS] F2   Fichier vide (0 octet) -> arret propre
+[PASS] F3   Fichier ne contenant que des commentaires -> arret propre
+[PASS] F4   Fichier encode en ANSI/Latin-1 (pas UTF-8) -> arret propre
+[PASS] F5   Le chemin donne est un dossier -> arret propre
+[PASS] F6   Lignes mal formees -> ignorees avec avertissements, le serveur demarre
+[PASS] F7   Doublon (socket / SOCKET) -> la 1re definition est gardee, avertissement
+[PASS] F8   Arguments de ligne de commande invalides -> message d'usage, pas de plantage
+[PASS] F9   Dictionnaire reel (src/dictionary/dictionnaire.txt) charge sans avertissement
+[PASS] R1   Port deja utilise (BindException) -> 2e serveur s'arrete proprement, le 1er continue
+[PASS] R2   Connexion refusee (serveur non demarre) -> message clair cote client
+[PASS] R3   Nom d'hote inconnu -> message clair, pas de blocage
+[PASS] R4   Clients qui disparaissent brutalement (RST, sans donnees, ligne coupee) -> le serveur survit
+[PASS] R5   Arret du serveur avec des clients connectes -> les clients sont informes, reconnexion possible
+[PASS] R6   Serveur qui ne repond pas -> le client abandonne apres ~5 s (pas de blocage infini)
+[PASS] R7   Reponse tardive apres un timeout -> la requete suivante ne doit pas recevoir l'ancienne reponse
+[PASS] R8   Client inactif 60 s -> le serveur ferme la connexion sans message et libere le thread
+[PASS] P1   Ligne vide / espaces seuls -> 400, la connexion reste ouverte
+[PASS] P2   Saisie vide cote client -> refusee localement, rien n'est envoye
+[PASS] P3   Argument manquant ou en trop -> 400
+[PASS] P4   Commande inconnue (dont une requete HTTP) -> 401, la connexion reste ouverte
+[PASS] P5   Limite du mot : 100 caracteres accepte, 101 refuse
+[PASS] P6   Limite de la ligne : 512 caracteres traites, 513 refuses
+[PASS] P7   Ligne geante (2 millions de caracteres) -> 400, le serveur survit
+[PASS] P8   Caracteres de controle (tabulation, NUL, sequence ANSI) -> 400
+[PASS] P9   Insensible a la casse (mot et commande)
+[PASS] P10  Accents, tirets, apostrophes typographiques ignores a la recherche
+[PASS] P11  Espaces superflus (debut, fin, entre les mots) ignores
+[PASS] P12  Mot inconnu -> 404 avec suggestions (distance de Levenshtein)
+[PASS] P13  SUGGEST -> 210 et liste de mots proches
+[PASS] P14  HELP -> 211, PING -> 212
+[PASS] P15  QUIT -> 221 puis le serveur ferme la connexion et libere le thread
+[PASS] P16  Unicode (arabe, japonais, emoji) -> 404 sans plantage ; accents corrects dans les definitions
+[PASS] P17  Octets UTF-8 invalides -> reponse correcte, pas de plantage
+[PASS] P18  Fins de ligne Windows (\r\n) acceptees
+[PASS] P19  Requetes enchainees dans un seul envoi -> reponses dans le bon ordre
+[PASS] P20  Vocabulaire general d'informatique (pas seulement reseau) + homonymes distincts
+------------------------------------------------
+Reussis : 37   Echoues : 0   Ignores : 0
+Journal : /home/nesrine/Music/ProgRes/Project/client-server-multithreaded-socket-dictionary/tests/results/edge-cases_linux_20261215-234428.txt

@@ -55,6 +55,11 @@ public class DictionaryClient implements AutoCloseable {
         return connection.request("SUGGEST " + clean);
     }
 
+    /** PING : checks that the server is alive (response 212 PONG). Also resets the server idle timeout. */
+    public Response ping() throws ClientException {
+        return connection.request("PING");
+    }
+
     @Override
     public void close() {
         connection.close();

@@ -1,0 +1,62 @@
+=== load_20x10_pool10_hold7 ===
+Date    : 2026-12-15 23:45:54
+Systeme : Linux 7.3.6-200.fc44.x86_64 (amd64)
+Java    : 25.0.5 (Red Hat, Inc.)
+
+Serveur lance par le test : port 42189, pool = 10 threads
+Scenario : 20 clients en parallele x 10 requetes, chacun reste connecte 7 s apres sa 1re requete (414 mots dans le dictionnaire)
+
+20 clients prets, depart simultane...
+
+Client | connecte | requetes OK | echecs | reponses fausses | latence moy. (ms) | max (ms)
+-------+----------+-------------+--------+------------------+-------------------+---------
+     1 |      oui |           0 |      1 |                0 |              0.00 |    0.00
+     2 |      oui |          10 |      0 |                0 |              7.65 |   58.16
+     3 |      oui |          10 |      0 |                0 |              7.73 |   58.09
+     4 |      oui |           0 |      1 |                0 |              0.00 |    0.00
+     5 |      oui |           0 |      1 |                0 |              0.00 |    0.00
+     6 |      oui |          10 |      0 |                0 |              7.57 |   58.06
+     7 |      oui |          10 |      0 |                0 |              7.63 |   58.07
+     8 |      oui |          10 |      0 |                0 |              7.42 |   58.17
+     9 |      oui |          10 |      0 |                0 |              7.75 |   58.25
+    10 |      oui |           0 |      1 |                0 |              0.00 |    0.00
+    11 |      oui |           0 |      1 |                0 |              0.00 |    0.00
+    12 |      oui |           0 |      1 |                0 |              0.00 |    0.00
+    13 |      oui |           0 |      1 |                0 |              0.00 |    0.00
+    14 |      oui |          10 |      0 |                0 |              7.77 |   58.08
+    15 |      oui |          10 |      0 |                0 |              7.48 |   58.09
+    16 |      oui |          10 |      0 |                0 |              7.47 |   58.16
+    17 |      oui |           0 |      1 |                0 |              0.00 |    0.00
+    18 |      oui |          10 |      0 |                0 |              7.69 |   58.31
+    19 |      oui |           0 |      1 |                0 |              0.00 |    0.00
+    20 |      oui |           0 |      1 |                0 |              0.00 |    0.00
+
+  client 1 : requete 1 ('Ethernet') : Server did not answer in time.
+  client 4 : requete 1 ('couche présentation') : Server did not answer in time.
+  client 5 : requete 1 ('accès réseau') : Server did not answer in time.
+  client 10 : requete 1 ('cloud computing') : Server did not answer in time.
+  client 11 : requete 1 ('synchronisation') : Server did not answer in time.
+  client 12 : requete 1 ('transparence des pannes') : Server did not answer in time.
+  client 13 : requete 1 ('CORBA') : Server did not answer in time.
+  client 17 : requete 1 ('apprentissage profond') : Server did not answer in time.
+  client 19 : requete 1 ('surapprentissage') : Server did not answer in time.
+  client 20 : requete 1 ('hyperparamètre') : Server did not answer in time.
+
+---------- SYNTHESE ----------
+Clients entierement servis : 10 / 20
+Requetes reussies          : 100   (echecs : 10, reponses fausses : 0)
+Duree totale               : 7.17 s  (dont 7 s d'attente volontaire)
+Latence (ms)               : min 0.18 | mediane 0.96 | p95 58.09 | max 58.31
+
+---------- JOURNAL DU SERVEUR ----------
+PING apres la charge          : 212 PONG   [OK]
+Connexions acceptees          : 21   (attendu 21 : les clients + le PING)
+Deconnexions                  : 21
+Pic de connexions ouvertes    : 20
+Threads du pool utilises      : 10 (sur 10)
+Erreurs dans le journal       : aucune   [OK]
+Arret propre                  : [shutdown-hook] Serveur arrêté. Clients servis au total : 21   [OK]
+
+Attendu : 10 client(s) entierement servi(s) -> obtenu 10
+RESULTAT : PASS
+Journal : /home/nesrine/Music/ProgRes/Project/client-server-multithreaded-socket-dictionary/tests/results/load_20x10_pool10_hold7_linux_20261215-234554.txt

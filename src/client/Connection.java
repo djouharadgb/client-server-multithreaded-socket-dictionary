@@ -94,6 +94,9 @@ public class Connection implements AutoCloseable {
             }
             return line;
         } catch (SocketTimeoutException e) {
+            // The late answer could still arrive and be read as the answer to the NEXT request:
+            // drop this connection so the next call starts clean (reconnect()). Test R7.
+            cleanup();
             throw new ClientException("Server did not answer in time.", e);
         } catch (IOException e) {
             cleanup();

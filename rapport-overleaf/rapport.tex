@@ -1,0 +1,600 @@
+%==============================================================================
+% Rapport de mini-projet : Programmation réseau
+% Thème : Dictionnaire à distance (client/serveur multithreadé en Java)
+%
+% Compilation : pdflatex (2 passes pour la table des matières et les renvois)
+% Fichiers des logos (page de garde) : usthb.png, F-Info.png
+%==============================================================================
+\documentclass[a4paper,11pt]{report}
+
+%--------------------------- Paquets ------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[a4paper,top=2cm,bottom=2cm,left=2.2cm,right=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,babel}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{titlesec}
+\usepackage[hidelinks,plainpages=false]{hyperref}
+
+%--------------------------- Informations de la page de garde -----------------
+% À COMPLÉTER / VÉRIFIER par l'équipe
+\newcommand{\projettitre}{Dictionnaire à distance}
+\newcommand{\projetsoustitre}{Application client/serveur multithreadée en Java avec les sockets TCP}
+\newcommand{\departement}{Département d'IA\&SD}
+\newcommand{\niveau}{Rapport de mini-projet M2 IV -- Programmation réseau}
+\newcommand{\membres}{DEGHBAR Djouhra\\{}DEKKICHE Nesrine\\{}FERRANI Assia Lyna\\{}SAADOUNE Sara\\{}CHALLAL Saloua\\{}REHAL Amel}
+\newcommand{\auteurspdf}{DEGHBAR Djouhra, DEKKICHE Nesrine, FERRANI Assia Lyna, SAADOUNE Sara, CHALLAL Saloua, REHAL Amel}
+\newcommand{\encadrant}{Mme. Nabila BELLILI}
+\newcommand{\annee}{2026--2027}
+
+%--------------------------- Mise en forme ------------------------------------
+\linespread{1.1}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4em}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setcounter{tocdepth}{1}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{5}
+
+% Les chapitres ne commencent pas sur une nouvelle page (rapport limité à ~10 pages)
+\titleclass{\chapter}{straight}
+\titleformat{\chapter}[hang]{\normalfont\LARGE\bfseries}{\thechapter.}{0.6em}{}
+\titleformat{name=\chapter,numberless}{\normalfont\LARGE\bfseries}{}{0pt}{}
+\titlespacing*{\chapter}{0pt}{2.2ex plus .5ex}{1.2ex}
+\titlespacing*{\section}{0pt}{1.2ex plus .3ex minus .2ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{0.9ex plus .2ex minus .1ex}{0.3ex}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.6ex plus .2ex}{0.6em}
+
+% Liste à puces compacte
+\newenvironment{compactitem}
+  {\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}}
+  {\end{itemize}}
+
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\hypersetup{
+  pdftitle={\projettitre},
+  pdfauthor={\auteurspdf},
+  pdfsubject={Mini-projet de programmation réseau : dictionnaire client/serveur}
+}
+
+\begin{document}
+
+%==============================================================================
+%                              PAGE DE GARDE
+%==============================================================================
+\begin{titlepage}
+\centering
+\makebox[\linewidth]{%
+  \IfFileExists{usthb.png}%
+    {\includegraphics[height=2.4cm]{usthb.png}}%
+    {\rule{0pt}{2.6cm}}%
+  \hfill
+  \IfFileExists{F-Info.png}%
+    {\includegraphics[height=2cm]{F-Info.png}}%
+    {\rule{0pt}{2.6cm}}%
+}\par\vspace{0.3cm}
+{\bfseries\large RÉPUBLIQUE ALGÉRIENNE DÉMOCRATIQUE ET POPULAIRE\par}
+
+Ministère de l’Enseignement Supérieur et de la Recherche Scientifique\par
+Université des Sciences et de la Technologie Houari Boumediene\par
+
+\vspace{0.8cm}
+{\bfseries\large Faculté d’Informatique\par}
+\departement\par
+
+\vspace{0.8cm}
+{\bfseries\large \niveau\par}
+
+\vspace{1.5cm}
+{\bfseries\large THÈME\par}
+\rule{12cm}{0.4pt}\par
+{\bfseries\Large \projettitre\\[0.25cm] \projetsoustitre\par}
+\rule{12cm}{0.4pt}\par
+
+\vspace{1.2cm}
+Présenté par :\par
+\membres\par
+
+\vspace{1cm}
+Proposé par :\par
+\encadrant\par
+
+\vfill
+Année universitaire \annee
+\end{titlepage}
+
+%==============================================================================
+%                     RÉSUMÉ ET SOMMAIRE
+%==============================================================================
+\pagenumbering{roman}
+
+\chapter*{Résumé}
+\phantomsection\addcontentsline{toc}{chapter}{Résumé}
+Ce mini-projet réalise un \emph{dictionnaire à distance} : un client envoie un mot, et un serveur cherche sa définition dans un fichier texte puis la renvoie. L’application est écrite en Java et utilise les sockets TCP du paquet \code{java.net}.
+
+Au démarrage, le serveur lit et analyse une seule fois le fichier \code{dictionnaire.txt}, un dictionnaire d’informatique de 414 termes, et le garde en mémoire dans une table de hachage. Il accepte ensuite les connexions sur le port 5000 et confie chaque client à un thread d’un pool (\code{ExecutorService}), ce qui permet de servir plusieurs clients en même temps. Les deux côtés échangent des lignes de texte selon un petit protocole que nous avons défini (\emph{DRP v1}) : des commandes (\code{LOOKUP}, \code{SUGGEST}, \code{HELP}, \code{PING}, \code{QUIT}) et des réponses avec un code numérique comme en HTTP (200, 404, 400\dots). Si le mot n’existe pas, le serveur propose les mots les plus proches (distance de Levenshtein).
+
+Nous avons écrit trois clients : un client en ligne de commande, une application de bureau en Swing et un accès brut avec \code{nc}. Les erreurs de fichier, de réseau et de protocole sont toutes gérées : une batterie de 37 tests automatiques de cas limites et 4 tests de charge, lancée contre le vrai serveur, passe entièrement. Les mesures de charge montrent qu’avec 100 clients simultanés, le pool de threads divise le temps d’attente par 70 par rapport à un serveur à un seul thread.
+
+\medskip
+\textbf{Mots-clés :} programmation réseau, Java, sockets TCP, client/serveur, threads, pool de threads, protocole applicatif, analyse de fichier.
+
+\clearpage
+\tableofcontents
+
+%==============================================================================
+%                              INTRODUCTION
+%==============================================================================
+\clearpage
+\pagenumbering{arabic}
+
+\chapter*{Introduction générale}
+\phantomsection\addcontentsline{toc}{chapter}{Introduction générale}
+
+La plupart des applications actuelles fonctionnent en réseau : un programme \emph{client} demande un service, et un programme \emph{serveur}, souvent sur une autre machine, le lui rend. Écrire ce type d’application demande de savoir ouvrir une connexion, échanger des données dans un format convenu, servir plusieurs utilisateurs à la fois et réagir proprement quand quelque chose échoue.
+
+Le thème qui nous a été attribué est le \textbf{dictionnaire à distance} : le client saisit un mot, et le serveur recherche sa définition dans un fichier dictionnaire puis la renvoie. Nous avons choisi un dictionnaire d’\emph{informatique} : 414 termes en français, des réseaux à l’algorithmique en passant par les systèmes, les bases de données et l’intelligence artificielle. Ce thème couvre les trois points demandés : la lecture d’un fichier, l’échange de données et la recherche et le traitement côté serveur.
+
+Les objectifs du mini-projet sont :
+\begin{compactitem}
+  \item créer un serveur Java qui lit et analyse le fichier dictionnaire, puis attend les clients sur un socket TCP ;
+  \item servir plusieurs clients en même temps grâce aux threads ;
+  \item créer un client capable de se connecter au serveur, d’envoyer un mot et d’afficher la réponse ;
+  \item gérer les erreurs liées au fichier, au réseau et aux messages mal formés ;
+  \item tester le fonctionnement et mesurer le comportement du serveur sous charge.
+\end{compactitem}
+
+Le rapport présente d’abord les notions utilisées (chapitre~\ref{chap:definitions}), puis notre solution (chapitre~\ref{chap:solution}), les outils employés (chapitre~\ref{chap:outils}) et enfin les tests et leurs résultats (chapitre~\ref{chap:tests}).
+
+%==============================================================================
+%                              DÉFINITIONS
+%==============================================================================
+\chapter{Quelques définitions}\label{chap:definitions}
+
+\section{Notions de programmation réseau}
+
+\paragraph{Programmation réseau.} Conception de programmes qui échangent des données à travers un réseau, en suivant un protocole commun aux deux côtés.
+
+\paragraph{Modèle client/serveur.} Architecture où le \emph{serveur} attend des requêtes et y répond, tandis que le \emph{client} prend l’initiative de la connexion et envoie les requêtes. Un serveur sert en général plusieurs clients \cite{tanenbaum}.
+
+\paragraph{Adresse IP et port.} L’adresse IP identifie une machine sur le réseau ; le port (un entier de 1 à 65535) identifie un programme sur cette machine. Notre serveur écoute par défaut sur le port 5000.
+
+\paragraph{TCP et UDP.} TCP est un protocole de transport \emph{orienté connexion} : il garantit que les octets arrivent tous, sans erreur et dans l’ordre. UDP envoie des datagrammes indépendants, sans garantie de livraison. Nous avons choisi TCP \cite{rfc9293}, car une définition doit arriver entière et chaque client garde une session (plusieurs mots, puis \code{QUIT}).
+
+\paragraph{Socket.} Point de communication entre une application et la couche transport, identifié par une adresse IP et un port. En Java, \code{ServerSocket} attend les connexions (méthode \code{accept()}) et \code{Socket} représente une connexion établie, avec un flux d’entrée et un flux de sortie \cite{oracle-net}.
+
+\paragraph{Protocole applicatif.} Ensemble de règles fixant le format des messages, leur ordre et leur sens. TCP ne transporte qu’un flux d’octets : c’est au protocole applicatif de dire où commence et où finit un message (ici, une ligne terminée par \code{\textbackslash n}).
+
+\paragraph{Thread et pool de threads.} Un thread est un fil d’exécution à l’intérieur d’un programme ; plusieurs threads s’exécutent en parallèle et partagent la mémoire. Un \emph{pool} de threads crée un nombre fixe de threads une fois pour toutes et leur distribue les tâches : on évite ainsi de créer un thread par client et on limite la charge du serveur \cite{oracle-exec}.
+
+\section{Le langage Java}
+Java est un langage orienté objet, compilé en \emph{bytecode} puis exécuté par la machine virtuelle Java (JVM). Le même programme tourne donc sous Linux, Windows ou macOS sans modification. Sa bibliothèque standard fournit tout ce qu’il faut pour ce projet :
+\begin{compactitem}
+  \item \code{java.net} : \code{Socket}, \code{ServerSocket}, \code{InetSocketAddress} ;
+  \item \code{java.io} et \code{java.nio.file} : flux de texte (\code{BufferedReader}, \code{PrintWriter}) et lecture de fichiers (\code{Files.readAllLines}) ;
+  \item \code{java.util.concurrent} : pools de threads (\code{ExecutorService}), collections sûres en parallèle (\code{ConcurrentHashMap}), compteurs atomiques ;
+  \item \code{javax.swing} : interfaces graphiques de bureau ;
+  \item les \emph{exceptions} (\code{IOException}, \code{SocketTimeoutException}\dots), qui obligent à traiter les erreurs.
+\end{compactitem}
+
+\section{Notions liées au thème}
+
+\paragraph{Dictionnaire.} Ici, un fichier texte d’informatique en UTF-8 où chaque ligne non vide a la forme \code{mot:définition}. Les lignes qui commencent par \code{\#} sont des commentaires.
+
+\paragraph{Analyse (\emph{parsing}) du fichier.} Lecture du fichier ligne par ligne pour en extraire les paires (mot, définition), en écartant les lignes vides, les commentaires et les lignes mal formées.
+
+\paragraph{Normalisation.} Transformation d’un mot en une clé de recherche : minuscules, accents retirés, tirets et espaces multiples ramenés à un espace. Ainsi \og Récursivité \fg{}, \og recursivite \fg{} et \og RÉCURSIVITÉ \fg{} trouvent la même entrée.
+
+\paragraph{Distance de Levenshtein.} Nombre minimal d’insertions, suppressions ou substitutions de lettres pour passer d’un mot à un autre \cite{levenshtein1966}. Par exemple, \og protocle \fg{} est à distance 1 de \og protocole \fg{}. Nous l’utilisons pour proposer des suggestions quand un mot est introuvable.
+
+%==============================================================================
+%                              SOLUTION
+%==============================================================================
+\chapter{Description de la solution}\label{chap:solution}
+
+\section{Architecture générale}
+
+La figure~\ref{fig:archi} montre l’architecture. Le serveur lit le dictionnaire une seule fois au démarrage et le garde en mémoire. Le thread principal ne fait qu’accepter les connexions : chaque nouveau client est confié à un \code{ClientHandler} exécuté par un thread du pool. Tous les threads lisent la même table, qui n’est jamais modifiée après le chargement : il n’y a donc pas besoin de verrou.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  font=\small, >={Stealth[length=2.2mm]},
+  box/.style={draw, rounded corners=3pt, align=center, minimum height=0.9cm, inner sep=4pt, fill=white},
+  cli/.style={box, fill=blue!6, minimum width=2.7cm},
+  srv/.style={box, fill=orange!8, minimum width=3.1cm},
+  dat/.style={box, fill=green!7, minimum width=3.1cm}]
+  % Clients
+  \node[cli] (gui) {Application Swing\\\scriptsize\code{gui.DictionnaireApp}};
+  \node[cli, below=0.35cm of gui] (cl) {Client terminal\\\scriptsize\code{cli.ConsoleUI}};
+  \node[cli, below=0.35cm of cl] (nc) {Accès brut\\\scriptsize\code{nc} / \code{telnet}};
+  \node[box, fill=blue!3, right=0.6cm of cl, minimum width=2.6cm] (api) {\code{DictionaryClient}\\\code{Connection}\\\scriptsize(socket, flux, délais)};
+  % Server
+  \node[srv, right=1.7cm of api, yshift=1.1cm] (acc) {Thread \code{main}\\\code{ServerSocket.accept()}};
+  \node[srv, below=0.55cm of acc] (pool) {Pool de threads\\\scriptsize\code{worker-1} \dots{} \code{worker-N}\\\code{ClientHandler}};
+  \node[srv, right=0.6cm of pool] (proto) {\code{ProtocolHandler}\\\scriptsize analyse + réponse};
+  \node[dat, above=0.55cm of proto] (dico) {\code{Dictionary}\\\scriptsize\code{HashMap} en mémoire};
+  \node[dat, above=0.45cm of dico, minimum width=2.6cm] (file) {\code{dictionnaire.txt}};
+  % Arrows
+  \draw[->] (gui.east) -- (api.north west);
+  \draw[->] (cl) -- (api);
+  \draw[->, dashed] (nc.east) -- ++(0.35,0) |- ([yshift=-0.6cm]pool.south) -- (pool.south);
+  \draw[<->, thick] (api.east) -- node[above left, font=\scriptsize, pos=0.55]{TCP, port 5000} (acc.west);
+  \draw[->] (acc) -- node[right, font=\scriptsize]{1 tâche / client} (pool);
+  \draw[<->] (pool) -- (proto);
+  \draw[->] (proto) -- node[right, font=\scriptsize]{\code{lookup()}} (dico);
+  \draw[->] (file) -- node[right, font=\scriptsize]{lu 1 fois} (dico);
+  \begin{scope}[on background layer]
+    \node[draw=gray!60, dashed, rounded corners, fit=(gui)(nc)(api), inner sep=6pt, label={[font=\scriptsize\bfseries]above:Côté client}] {};
+    \node[draw=gray!60, dashed, rounded corners, fit=(acc)(pool)(proto)(file), inner sep=6pt, label={[font=\scriptsize\bfseries]above:Côté serveur}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{Architecture de l’application : trois clients, un serveur multithreadé et un dictionnaire partagé en mémoire.}
+\label{fig:archi}
+\end{figure}
+
+Le code est découpé en paquets indépendants (tableau~\ref{tab:paquets}). Le paquet \code{protocol} est partagé : le serveur l’utilise pour analyser les requêtes et le client pour décoder les réponses, ce qui garantit que les deux côtés parlent exactement le même format.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}l Y r@{}}
+\toprule
+Paquet & Rôle & Lignes \\
+\midrule
+\code{server} & \code{DictionaryServer} (accept + pool), \code{ClientHandler} (une session), \code{ServerConfig} & 305 \\
+\code{dictionary} & Lecture et analyse du fichier, normalisation, recherche, suggestions & 219 \\
+\code{protocol} & Commandes, codes de réponse, analyse des requêtes, (dé)codage des réponses & 263 \\
+\code{client} & API réseau du client : connexion, envoi, réception, délais, exceptions & 276 \\
+\code{cli} & Client en ligne de commande (couleurs, historique, statistiques) & 1\,070 \\
+\code{gui} & Application de bureau Swing (vues, composants, service réseau) & 3\,563 \\
+\bottomrule
+\end{tabularx}
+\caption{Organisation du code source en paquets Java.}
+\label{tab:paquets}
+\end{table}
+
+\section{Le protocole d’échange (DRP v1)}
+
+Nous avons défini un protocole texte simple, ligne par ligne, en UTF-8. Le client parle en premier ; le serveur répond à chaque ligne par exactement une ligne de la forme \code{<code> [message][<TAB>suggestions]}. Les codes suivent la logique de HTTP et SMTP : 2xx pour un succès, 4xx pour une erreur du client, 5xx pour une erreur du serveur (tableau~\ref{tab:protocole}). Une erreur 4xx ne ferme jamais la connexion : le client peut continuer.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}l l @{\hspace{1.2cm}} l l@{}}
+\toprule
+\multicolumn{2}{c}{Commandes (client $\rightarrow$ serveur)} & \multicolumn{2}{c}{Codes de réponse (serveur $\rightarrow$ client)} \\
+\cmidrule(r{1.2cm}){1-2}\cmidrule(l){3-4}
+\code{LOOKUP <mot>} & définition d’un mot & \code{200} & définition trouvée \\
+\code{SUGGEST <mot>} & mots proches & \code{210} & liste de suggestions \\
+\code{HELP} & liste des commandes & \code{211} / \code{212} & aide / \code{PONG} \\
+\code{PING} & test de la connexion & \code{221} & au revoir (fermeture) \\
+\code{QUIT} & fin de session & \code{400} / \code{401} & requête invalide / commande inconnue \\
+ & & \code{404} & mot introuvable (+ suggestions) \\
+ & & \code{500} & erreur interne du serveur \\
+\bottomrule
+\end{tabular}
+\caption{Commandes et codes de réponse du protocole DRP v1.}
+\label{tab:protocole}
+\end{table}
+
+La figure~\ref{fig:sequence} montre une session complète. Le serveur applique aussi quelques limites : une ligne fait au plus 512 caractères, un mot au plus 100, et un client inactif pendant 60\,s est déconnecté.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small, >={Stealth[length=2mm]}]
+  \node[draw, rounded corners, fill=blue!6, minimum width=2.4cm] (c) at (0,0) {Client};
+  \node[draw, rounded corners, fill=orange!8, minimum width=2.4cm] (s) at (9,0) {Serveur};
+  \draw[gray] (c.south) -- ++(0,-5.0);
+  \draw[gray] (s.south) -- ++(0,-5.0);
+  \def\msg#1#2#3#4{\draw[->, #4] (#1,#2) -- node[above, font=\footnotesize]{#3} ({9-#1},#2);}
+  \draw[->] (0,-0.75) -- node[above, font=\footnotesize]{connexion TCP (\code{new Socket(host, 5000)})} (9,-0.75);
+  \node[right, font=\scriptsize, align=left] at (9.1,-0.75) {\code{accept()}, puis\\tâche dans le pool};
+  \draw[->] (0,-1.55) -- node[above, font=\footnotesize]{\code{LOOKUP socket}} (9,-1.55);
+  \draw[->] (9,-2.2) -- node[above, font=\footnotesize]{\code{200 socket : Interface logicielle de communication\dots}} (0,-2.2);
+  \node[right, font=\scriptsize] at (9.1,-1.9) {recherche dans la table};
+  \draw[->] (0,-2.95) -- node[above, font=\footnotesize]{\code{LOOKUP protocle}} (9,-2.95);
+  \draw[->] (9,-3.6) -- node[above, font=\footnotesize]{\code{404 Aucune définition pour « protocle »}~\code{$\rightarrowtail$ protocole}} (0,-3.6);
+  \draw[->] (0,-4.3) -- node[above, font=\footnotesize]{\code{QUIT}} (9,-4.3);
+  \draw[->] (9,-4.9) -- node[above, font=\footnotesize]{\code{221 Au revoir}, puis fermeture du socket} (0,-4.9);
+\end{tikzpicture}
+\caption{Déroulement d’une session entre un client et le serveur.}
+\label{fig:sequence}
+\end{figure}
+
+\section{Le serveur}
+
+\paragraph{Démarrage.} \code{DictionaryServer.main} lit la configuration (port, taille du pool, fichier ; toutes optionnelles), charge le dictionnaire, puis ouvre le \code{ServerSocket}. Un \emph{shutdown hook} est installé : un Ctrl+C ferme le socket d’écoute, laisse 5\,s aux clients en cours pour terminer, puis arrête le pool proprement.
+
+\paragraph{Boucle d’acceptation.} Le thread principal attend un client avec \code{accept()}, lui donne un numéro, l’enregistre dans un ensemble \code{ConcurrentHashMap} (pour pouvoir fermer les sockets à l’arrêt) et confie la connexion au pool avec \code{pool.execute(...)}. Il revient aussitôt à \code{accept()} (figure~\ref{fig:code-server}). Une erreur sur une connexion n’arrête pas la boucle.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/code_server.png}
+\caption{Boucle d’acceptation du serveur : chaque client devient une tâche du pool de threads.}
+\label{fig:code-server}
+\end{figure}
+
+\paragraph{Traitement d’un client.} \code{ClientHandler.run()} (figure~\ref{fig:code-handler}) ouvre les flux en UTF-8 dans un \code{try}-avec-ressources, ce qui garantit leur fermeture. Il lit les requêtes ligne par ligne ; \code{readLine()} renvoie \code{null} quand le client s’est déconnecté. Chaque ligne passe par \code{ProtocolHandler.handle}, qui ne lève jamais d’exception : une erreur devient une réponse 400, 401 ou 500. Les trois cas de fin de session sont traités séparément : \code{QUIT}, délai d’inactivité (\code{SocketTimeoutException}) et coupure brutale (\code{IOException}). Le bloc \code{finally} retire toujours le client de la liste.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.64\linewidth]{figures/code_handler.png}
+\caption{\code{ClientHandler} : lecture des requêtes, réponse et gestion des erreurs pour un client.}
+\label{fig:code-handler}
+\end{figure}
+
+\section{Lecture et analyse du fichier dictionnaire}
+
+La classe \code{Dictionary} lit tout le fichier avec \code{Files.readAllLines} en UTF-8. Chaque cause d’échec est transformée en une \code{DictionaryException} avec un message clair : fichier introuvable, accès refusé, dossier au lieu d’un fichier, encodage qui n’est pas de l’UTF-8 (figure~\ref{fig:code-dico}, à gauche). L’analyse (à droite) ignore les lignes vides et les commentaires, coupe chaque ligne au premier \code{:}, et écarte avec un avertissement les lignes sans séparateur, les mots ou définitions vides et les doublons. Un dictionnaire sans aucune entrée valide est refusé.
+
+Notre fichier contient 414 entrées réparties en 15 thèmes, séparés par des commentaires : réseaux, systèmes distribués, mécanismes de communication, sockets, Java, algorithmique et structures de données, programmation et langages, systèmes d’exploitation, architecture des ordinateurs, bases de données, génie logiciel, sécurité, Web, intelligence artificielle et informatique visuelle.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/code_dico_lecture.png}
+\caption{Lecture du fichier et erreurs.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/code_dico_parse.png}
+\caption{Analyse ligne par ligne.}
+\end{subfigure}
+\caption{Chargement du dictionnaire (\code{Dictionary.java}).}
+\label{fig:code-dico}
+\end{figure}
+
+Les mots sont rangés dans une \code{HashMap} dont la clé est le mot normalisé (minuscules, sans accents, tirets remplacés par des espaces) : une recherche se fait donc en temps constant. Si le mot est absent, le serveur parcourt les clés et garde au plus trois mots proches : ceux qui commencent par la saisie, puis ceux dont la distance de Levenshtein est au plus $\lfloor n/3 \rfloor + 1$, où $n$ est la longueur du mot saisi.
+
+\section{Le client}
+
+\paragraph{Couche réseau.} La classe \code{Connection} (figure~\ref{fig:code-client}) ouvre le socket avec un délai de connexion de 3\,s et un délai de lecture de 5\,s, pour qu’un client ne reste jamais bloqué. Chaque exception Java est traduite en une \code{ClientException} avec un message compréhensible : hôte inconnu, serveur injoignable, délai dépassé, connexion perdue. \code{close()} envoie \code{QUIT} avant de fermer. Le décodage des réponses réutilise \code{protocol.Response.fromLine}, le même code que le serveur.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[t]{0.52\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/code_client.png}
+\caption{Connexion du client (\code{Connection.java}).}
+\label{fig:code-client}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.46\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/code_protocol.png}
+\caption{Traitement d’une requête (\code{ProtocolHandler}).}
+\label{fig:code-protocol}
+\end{subfigure}
+\caption{Connexion côté client et traitement d’une requête côté serveur.}
+\end{figure}
+
+\paragraph{Les interfaces.} Les deux interfaces n’utilisent que l’API \code{DictionaryClient} :
+\begin{compactitem}
+  \item le \textbf{client terminal} (\code{cli.ConsoleUI}) affiche les définitions dans des cadres, numérote les suggestions (on tape \code{1} pour en ouvrir une) et propose des commandes (\code{/history}, \code{/stats}, \code{/ping}, \code{/connect}\dots) ; il fonctionne sous Linux et Windows ;
+  \item l’\textbf{application de bureau} (\code{gui.DictionnaireApp}, Swing) a trois pages (Dictionnaire, Historique, À propos) et un indicateur de connexion. Tous les appels réseau passent par un thread dédié, \code{dictionary-network} ; le résultat est renvoyé au thread graphique avec \code{SwingUtilities.invokeLater}, donc la fenêtre ne se fige jamais \cite{oracle-swing} (figure~\ref{fig:code-gui}). Hors connexion, l’application réessaie toutes les 5\,s, et un \code{PING} toutes les 20\,s garde la connexion ouverte malgré le délai d’inactivité du serveur.
+\end{compactitem}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/code_gui.png}
+\caption{Application Swing : les requêtes passent par un thread réseau, le résultat revient au thread graphique.}
+\label{fig:code-gui}
+\end{figure}
+
+%==============================================================================
+%                              OUTILS
+%==============================================================================
+\chapter{Outils utilisés}\label{chap:outils}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{5.2cm} Y@{}}
+\toprule
+Outil & Utilisation \\
+\midrule
+Java (JDK 8 et plus ; testé avec OpenJDK 25) & langage, compilation (\code{javac}) et exécution (\code{java}) \\
+Visual Studio Code & environnement de développement (extension Java) \\
+\code{java.net} & sockets TCP : \code{ServerSocket}, \code{Socket}, \code{InetSocketAddress} \\
+\code{java.util.concurrent} & pool de threads (\code{ExecutorService}), \code{ConcurrentHashMap}, \code{AtomicInteger} \\
+\code{java.io}, \code{java.nio.file} & flux UTF-8, lecture du fichier dictionnaire \\
+Java Swing & interface graphique de bureau (incluse dans le JDK) \\
+\code{nc} (netcat) / \code{telnet} & tests manuels du protocole, sans client Java \\
+Git et GitHub & gestion des versions et travail en équipe \\
+Fedora Linux, Windows & systèmes d’exploitation pris en charge (commandes pour les deux dans le guide d’exécution) \\
+Batterie de tests Java, scripts \code{bash} et \code{.bat} & tests automatiques contre le vrai serveur, sous Linux et Windows \\
+Python (matplotlib) & tracé des graphiques des mesures de charge \\
+\bottomrule
+\end{tabularx}
+\caption{Logiciels, bibliothèques et technologies employés.}
+\label{tab:outils}
+\end{table}
+
+Aucune bibliothèque externe n’est nécessaire : tout le projet repose sur la bibliothèque standard de Java. Il se compile avec une seule commande, depuis la racine du projet :
+
+\begin{center}
+\code{javac -encoding UTF-8 -d out \$(find src -name "*.java")}
+\end{center}
+
+%==============================================================================
+%                              TESTS
+%==============================================================================
+\chapter{Résultats et tests}\label{chap:tests}
+
+\section{Démarrage du serveur et échanges}
+
+La figure~\ref{fig:term-server} montre une exécution du serveur. Il charge 414 mots, démarre sur le port 5000 avec 10 threads, puis journalise chaque requête reçue (\code{->}) et chaque réponse envoyée (\code{<-}), avec le nom du thread qui l’a traitée. Au Ctrl+C, le \emph{shutdown hook} arrête le serveur proprement.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/term_server.png}
+\caption{Journal du serveur (extrait) : démarrage, deux clients successifs servis par \code{worker-1} et \code{worker-2}, puis arrêt propre.}
+\label{fig:term-server}
+\end{figure}
+
+La figure~\ref{fig:term-protocol} montre les mêmes échanges vus du côté client, avec \code{nc} : chaque commande (en jaune) reçoit une ligne de réponse. On y voit l’insensibilité à la casse et aux accents (\code{lookup TCP}, \code{Récursivité}), les suggestions sur une faute de frappe, et les erreurs 400 et 401, après lesquelles la connexion reste ouverte.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.68\linewidth]{figures/term_protocol.png}
+\caption{Test du protocole à la main avec \code{nc} (le symbole $\rightarrowtail$ marque la tabulation avant les suggestions).}
+\label{fig:term-protocol}
+\end{figure}
+
+\section{Plusieurs clients en même temps}
+
+Dans la figure~\ref{fig:clients}, le client terminal (à droite) est connecté pendant que l’application Swing se connecte à son tour. Le journal du serveur (à gauche) montre les deux clients servis en parallèle par deux threads différents : \code{worker-1} pour le client \#1 et \code{worker-2} pour le client \#2. Les \code{PING} réguliers viennent de l’application Swing, qui garde ainsi sa connexion ouverte.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[t]{0.495\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/server_log_clients.png}
+\caption{Journal du serveur.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.495\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/cli_session.png}
+\caption{Client terminal : recherche de \code{socket} et aide.}
+\end{subfigure}
+\caption{Deux clients connectés en même temps, chacun servi par son propre thread.}
+\label{fig:clients}
+\end{figure}
+
+\section{L’application de bureau}
+
+La figure~\ref{fig:gui} montre les principaux écrans de l’application Swing. L’indicateur en bas à gauche affiche l’état de la connexion et l’adresse du serveur. Chaque définition indique le serveur qui l’a fournie et le temps de réponse. Pour un mot introuvable, les suggestions du serveur s’affichent sous forme de boutons : un clic lance la recherche du mot proposé.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[t]{0.40\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/gui_home.png}
+\caption{Accueil, connecté à \code{localhost:5000}.}
+\end{subfigure}\hspace{0.6cm}
+\begin{subfigure}[t]{0.40\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/gui_found_ip.png}
+\caption{Définition trouvée (\code{ip} $\rightarrow$ \code{IP}).}
+\end{subfigure}\\[0.3cm]
+\begin{subfigure}[t]{0.40\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/gui_notfound.png}
+\caption{Mot introuvable : suggestions du serveur.}
+\end{subfigure}\hspace{0.6cm}
+\begin{subfigure}[t]{0.40\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/gui_found_accents.png}
+\caption{Suggestion choisie : \og réseau de neurones \fg{}.}
+\end{subfigure}
+\caption{Application de bureau Swing connectée au serveur.}
+\label{fig:gui}
+\end{figure}
+
+\section{Gestion des erreurs}
+
+Nous avons d’abord provoqué à la main les erreurs principales (figure~\ref{fig:errors}). Dans tous les cas, le programme affiche un message clair et ne plante pas. Les fichiers de test (\code{test\_vide.txt}, \code{test\_ansi.txt}, \code{test\_mal\_forme.txt}, \code{test\_doublon.txt}\dots) sont fournis avec le projet. Ces cas, et beaucoup d’autres, sont ensuite vérifiés automatiquement (section~\ref{sec:batterie}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.64\linewidth]{figures/term_err_server.png}\\[0.15cm]
+\includegraphics[width=0.64\linewidth]{figures/term_err_client.png}
+\caption{Erreurs de fichier et de configuration au démarrage du serveur (en haut), et client lancé alors que le serveur est arrêté (en bas).}
+\label{fig:errors}
+\end{figure}
+
+\section{Batterie de tests automatiques}\label{sec:batterie}
+
+Le dossier \code{tests/} contient une batterie de tests écrite en Java, sans bibliothèque externe. Un script (\code{bash tests/run\_linux.sh} ou \code{tests\textbackslash run\_windows.bat}) compile le projet, lance le \emph{vrai} serveur dans un processus séparé, exécute les tests puis l’arrête. \code{EdgeCaseTests} contient 37 cas limites ; un client « brut » (\code{RawClient}) y envoie exactement les octets voulus (ligne vide, caractères de contrôle, UTF-8 invalide, ligne de 2 millions de caractères, coupure brutale\dots). \code{LoadTest} lance $N$ clients en parallèle et \textbf{compare chaque réponse reçue à celle calculée localement} par la classe \code{Dictionary} : on vérifie ainsi qu’aucun client ne reçoit la réponse d’un autre. Chaque exécution est enregistrée dans \code{tests/results/} (tableau~\ref{tab:tests}, figure~\ref{fig:tests}).
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}l Y c@{}}
+\toprule
+Famille & Ce qui est testé & Réussis \\
+\midrule
+F1--F9 : fichier & absent, vide, commentaires seuls, encodage ANSI, dossier, lignes mal formées, doublons, arguments invalides, vrai dictionnaire (414 mots, aucun avertissement) & 9 / 9 \\
+R1--R8 : réseau & port occupé, serveur absent, hôte inconnu, clients coupés brutalement, arrêt et redémarrage du serveur, serveur muet (abandon après 5\,s), réponse tardive, inactivité de 60\,s & 8 / 8 \\
+P1--P20 : protocole & ligne vide, argument manquant ou en trop, commande inconnue, mot de 100/101 caractères, ligne de 512/513 caractères, caractères de contrôle, casse, accents et tirets, Unicode, UTF-8 invalide, fins de ligne \code{\textbackslash r\textbackslash n}, requêtes enchaînées, vocabulaire d’informatique & 20 / 20 \\
+L1--L2 : charge & 20 clients $\times$ 50 requêtes puis 100 clients $\times$ 20 requêtes (pool de 10) : 3\,000 réponses, toutes exactes ; jusqu’à 3\,800 requêtes/s & 2 / 2 \\
+L3--L4 : capacité & 20 clients connectés en même temps : tous servis avec 20 threads ; avec 10 threads, 10 servis et 10 en attente qui expirent, comme prévu & 2 / 2 \\
+\bottomrule
+\end{tabularx}
+\caption{Batterie de tests automatiques : exécution complète (\code{--full}) sous Fedora Linux, OpenJDK~25.}
+\label{tab:tests}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.76\linewidth]{figures/term_tests.png}
+\caption{Résumé du journal des 37 cas limites, enregistré par la batterie de tests.}
+\label{fig:tests}
+\end{figure}
+
+\paragraph{Un défaut révélé par les tests.} Le test R7 simule un serveur qui répond après 6,5\,s. Le client abandonnait bien après 5\,s, mais gardait la connexion ouverte : la réponse tardive était alors lue comme réponse à la requête \emph{suivante}, et l’utilisateur voyait la définition d’un autre mot. Nous avons corrigé \code{Connection.readLine()} : après un délai dépassé, le client ferme la connexion. Le terminal et l’application Swing se reconnectent alors seuls et renvoient la requête. Depuis cette correction, les 37 tests passent.
+
+\section{Mesures : effet du pool de threads}
+
+Pour mesurer l’apport des threads, nous avons écrit un petit programme de test qui lance $N$ clients en même temps (de 1 à 100). Chaque client se connecte, cherche 5 mots avec une pause de 20\,ms entre deux mots (comme un utilisateur qui lit la réponse), puis envoie \code{QUIT}. Nous avons répété l’essai avec un pool de 1, 10 et 50 threads, trois fois chacun, et gardé la médiane (figure~\ref{fig:charge}). Machine : AMD Ryzen~5 8645HS (12 threads logiques), 14\,Go de RAM, Fedora Linux, OpenJDK~25. Aucune requête n’a échoué.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/charge_pool.png}
+\caption{Effet de la taille du pool : (a) temps moyen qu’un client attend avant sa première réponse (échelle logarithmique) ; (b) nombre de requêtes traitées par seconde.}
+\label{fig:charge}
+\end{figure}
+
+
+\paragraph{Analyse.} Un thread reste attaché à un client pendant toute sa session. Avec un seul thread, les clients sont donc servis l’un après l’autre : le temps total croît linéairement (10,3\,s pour 100 clients) et le débit plafonne à environ 49 requêtes par seconde. Avec 100 clients, l’attente moyenne dépasse 5\,s, le délai de lecture de notre client : un vrai client abandonnerait, exactement comme dans le test L4. Avec 10 threads, l’attente reste faible jusqu’à 10 clients, puis les suivants attendent qu’un thread se libère. Avec 50 threads, 100 clients sont servis en 0,23\,s et l’attente moyenne n’est que de 75\,ms : c’est 70 fois mieux qu’avec un seul thread. Le choix de la taille du pool dépend donc du nombre de clients attendus ; elle se règle au lancement (\code{DictionaryServer 5000 50}).
+
+Sans pause entre les requêtes, une recherche prend en moyenne 0,07\,ms avec un client et 0,59\,ms avec 100 clients simultanés (pool de 50 threads) ; le serveur traite alors plus de 100\,000 requêtes par seconde. La recherche dans la table de hachage est donc négligeable : ce qui limite le serveur, c’est le nombre de clients qu’il peut garder ouverts en même temps, pas le temps de recherche.
+
+%==============================================================================
+%                              CONCLUSION
+%==============================================================================
+\chapter*{Conclusion générale}
+\phantomsection\addcontentsline{toc}{chapter}{Conclusion générale}
+
+Nous avons réalisé un dictionnaire à distance complet en Java. Le serveur lit et analyse un fichier dictionnaire, accepte les connexions sur un socket TCP et sert plusieurs clients en parallèle grâce à un pool de threads. Le client se connecte, envoie des mots et affiche les définitions, en terminal ou dans une application de bureau. Un protocole texte, avec des codes de réponse, encadre les échanges, et les erreurs de fichier, de réseau et de protocole sont toutes traitées sans arrêter le serveur.
+
+Une batterie de 37 tests de cas limites et 4 tests de charge, exécutée contre le vrai serveur, confirme chaque point de la liste de vérification : le serveur démarre, les clients se connectent, les échanges fonctionnent et les erreurs sont prises en charge. Elle a aussi révélé un défaut réel (une réponse tardive lue comme réponse à la requête suivante), que nous avons corrigé. Enfin, les mesures montrent que le pool de threads réduit fortement l’attente quand de nombreux clients arrivent en même temps.
+
+\paragraph{Améliorations possibles.}
+\begin{compactitem}
+  \item libérer le thread entre deux requêtes (entrées/sorties non bloquantes avec \code{java.nio}) pour servir beaucoup plus de clients avec peu de threads ;
+  \item chiffrer les échanges avec TLS (\code{SSLSocket}) pour un usage sur Internet ;
+  \item recharger le dictionnaire sans redémarrer le serveur, et ajouter des commandes d’administration (ajout ou modification d’un mot) ;
+  \item accélérer les suggestions sur un gros dictionnaire avec un index (arbre BK ou trie) au lieu de parcourir toutes les clés.
+\end{compactitem}
+
+%==============================================================================
+%                          BIBLIOGRAPHIE
+%==============================================================================
+\phantomsection\addcontentsline{toc}{chapter}{Bibliographie}
+\begin{thebibliography}{9}
+\small
+\bibitem{tanenbaum}
+A.~S. Tanenbaum, N.~Feamster et D.~Wetherall, \emph{Computer Networks}, 6\textsuperscript{e}~éd., Pearson, 2021.
+
+\bibitem{rfc9293}
+W.~Eddy (éd.), \og Transmission Control Protocol (TCP) \fg{}, RFC~9293, IETF, 2022. \url{https://www.rfc-editor.org/rfc/rfc9293}
+
+\bibitem{oracle-net}
+Oracle, \og Java Tutorials : All About Sockets \fg{}. \url{https://docs.oracle.com/javase/tutorial/networking/sockets/}
+
+\bibitem{oracle-exec}
+Oracle, \og Java Tutorials : Executors / Thread Pools \fg{}. \url{https://docs.oracle.com/javase/tutorial/essential/concurrency/pools.html}
+
+\bibitem{oracle-swing}
+Oracle, \og Concurrency in Swing \fg{}. \url{https://docs.oracle.com/javase/tutorial/uiswing/concurrency/}
+
+\bibitem{levenshtein1966}
+V.~I. Levenshtein, \og Binary codes capable of correcting deletions, insertions, and reversals \fg{}, \emph{Soviet Physics Doklady}, vol.~10, n\textsuperscript{o}~8, p.~707--710, 1966.
+\end{thebibliography}
+
+\end{document}

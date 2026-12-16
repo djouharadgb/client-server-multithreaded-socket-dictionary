@@ -1,7 +1,8 @@
-# Dictionnaire : vocabulaire du cours de Programmation Réseau
+# Dictionnaire d'informatique : termes généraux de l'informatique (réseaux, systèmes, algorithmique,
+# programmation, bases de données, génie logiciel, sécurité, Web, IA et informatique visuelle)
 # Format : mot:définition (une entrée par ligne, fichier en UTF-8)
 
-# --- Fondamentaux des réseaux ---
+# --- Réseaux ---
 réseau informatique:Ensemble d'équipements reliés pour échanger des données et partager des ressources.
 programmation réseau:Conception d'applications qui échangent des données via un réseau, à l'aide de protocoles et de sockets.
 PAN:Réseau personnel de très courte portée (environ 10 m), comme Bluetooth entre un téléphone et des écouteurs.
@@ -113,7 +114,7 @@ publisher:Composant producteur qui génère et publie un événement.
 subscriber:Composant consommateur qui s'abonne à des événements et réagit à leur réception.
 event broker:Intermédiaire qui reçoit les événements et les transmet aux composants concernés.
 
-# --- Java et programmation ---
+# --- Java ---
 Java:Langage de programmation orienté objet, portable grâce à la machine virtuelle JVM.
 JVM:Machine virtuelle Java qui exécute le bytecode sur n'importe quel système.
 ServerSocket:Classe Java qui écoute sur un port et accepte les connexions entrantes avec accept().
@@ -250,7 +251,7 @@ streaming adaptatif:Transmission progressive d'un contenu dont la qualité s'aju
 visualisation de données:Représentation graphique de données pour les explorer et les comprendre.
 interaction homme-machine:Domaine qui étudie la conception des interfaces entre l'utilisateur et le système.
 
-# --- Sockets et programmation du TP ---
+# --- Sockets et programmation réseau ---
 socket TCP:Socket utilisant le protocole TCP pour une communication fiable et ordonnée.
 socket UDP:Socket utilisant le protocole UDP pour une communication rapide sans garantie de livraison.
 accept:Méthode de ServerSocket qui attend et accepte une connexion cliente, puis renvoie un Socket.
@@ -272,3 +273,175 @@ PrintWriter:Classe Java qui écrit du texte formaté dans un flux, par exemple v
 IOException:Exception Java levée lors d'une erreur d'entrée-sortie, comme une coupure réseau ou un fichier illisible.
 SocketTimeoutException:Exception Java levée quand une opération sur un socket dépasse le délai d'attente.
 ConnectException:Exception Java levée quand la connexion à un serveur est refusée ou impossible.
+
+# --- Algorithmique et structures de données ---
+algorithme:Suite finie et ordonnée d'instructions qui résout un problème en un nombre fini d'étapes.
+complexité:Mesure des ressources (temps ou mémoire) qu'un algorithme consomme en fonction de la taille de l'entrée.
+complexité temporelle:Nombre d'opérations élémentaires effectuées par un algorithme selon la taille de l'entrée.
+complexité spatiale:Quantité de mémoire utilisée par un algorithme selon la taille de l'entrée.
+notation grand O:Notation qui donne une borne supérieure de la croissance d'une fonction, par exemple O(n log n).
+récursivité:Technique où une fonction s'appelle elle-même sur un sous-problème plus petit, jusqu'à un cas de base.
+itération:Répétition d'un bloc d'instructions à l'aide d'une boucle.
+diviser pour régner:Méthode qui découpe un problème en sous-problèmes indépendants, les résout puis combine les résultats.
+programmation dynamique:Méthode qui résout un problème en mémorisant les solutions de sous-problèmes qui se chevauchent.
+algorithme glouton:Algorithme qui fait à chaque étape le choix localement optimal, sans revenir en arrière.
+retour sur trace:Exploration systématique des solutions qui abandonne une piste dès qu'elle ne peut plus aboutir (backtracking).
+heuristique:Règle approchée qui trouve rapidement une bonne solution, sans garantie d'optimalité.
+tri:Opération qui range les éléments d'une collection selon un ordre donné.
+tri rapide:Algorithme de tri qui partitionne autour d'un pivot ; O(n log n) en moyenne (quicksort).
+tri fusion:Algorithme de tri qui divise la liste en deux, trie chaque moitié puis les fusionne ; O(n log n).
+tri par insertion:Algorithme de tri qui insère chaque élément à sa place dans la partie déjà triée ; O(n²) au pire.
+tri à bulles:Algorithme de tri qui échange les éléments voisins mal ordonnés jusqu'à ce que la liste soit triée.
+recherche dichotomique:Recherche dans un tableau trié qui divise l'intervalle par deux à chaque étape ; O(log n).
+recherche linéaire:Recherche qui parcourt les éléments un par un jusqu'à trouver la valeur ; O(n).
+structure de données:Manière d'organiser des données en mémoire pour les manipuler efficacement.
+tableau:Structure de données qui stocke des éléments de même type dans des cases contiguës, accessibles par indice.
+liste chaînée:Structure de données où chaque élément pointe vers le suivant.
+pile:Structure de données de type LIFO : le dernier élément ajouté est le premier retiré.
+file:Structure de données de type FIFO : le premier élément ajouté est le premier retiré.
+file de priorité:Structure qui renvoie toujours l'élément de plus haute priorité, souvent réalisée avec un tas.
+tas:Arbre binaire presque complet où chaque nœud est plus petit (ou plus grand) que ses enfants.
+arbre:Structure hiérarchique composée de nœuds reliés, avec une racine et des feuilles.
+arbre binaire:Arbre dont chaque nœud a au plus deux enfants.
+arbre binaire de recherche:Arbre binaire où les clés à gauche sont plus petites et celles à droite plus grandes que le nœud.
+arbre AVL:Arbre binaire de recherche équilibré : les hauteurs des deux sous-arbres diffèrent d'au plus un.
+arbre B:Arbre équilibré à plusieurs clés par nœud, utilisé par les bases de données et les systèmes de fichiers.
+trie:Arbre de préfixes où chaque chemin depuis la racine représente un mot ; utile pour l'autocomplétion.
+graphe:Ensemble de sommets reliés par des arêtes, orientées ou non.
+parcours en largeur:Parcours d'un graphe niveau par niveau à l'aide d'une file (BFS).
+parcours en profondeur:Parcours d'un graphe qui va le plus loin possible avant de revenir en arrière (DFS).
+algorithme de Dijkstra:Algorithme qui calcule les plus courts chemins depuis un sommet dans un graphe à poids positifs.
+table de hachage:Structure qui associe des clés à des valeurs grâce à une fonction de hachage ; accès en O(1) en moyenne.
+fonction de hachage:Fonction qui transforme une donnée en une valeur de taille fixe, utilisée pour indexer ou vérifier.
+collision:Situation où deux clés différentes donnent la même valeur de hachage.
+distance de Levenshtein:Nombre minimal d'insertions, suppressions ou substitutions pour passer d'un mot à un autre.
+
+# --- Programmation et langages ---
+programmation:Écriture d'instructions dans un langage que l'ordinateur peut exécuter.
+langage de programmation:Langage formel qui permet d'écrire des programmes.
+code source:Texte d'un programme écrit par le programmeur dans un langage de programmation.
+compilateur:Programme qui traduit le code source en code machine ou en bytecode avant l'exécution.
+interpréteur:Programme qui exécute directement le code source, instruction par instruction.
+bytecode:Code intermédiaire indépendant de la machine, exécuté par une machine virtuelle comme la JVM.
+analyse lexicale:Étape de compilation qui découpe le code source en unités appelées lexèmes (tokens).
+analyse syntaxique:Étape de compilation qui vérifie que les lexèmes respectent la grammaire du langage.
+grammaire:Ensemble de règles qui définit les phrases correctes d'un langage.
+expression régulière:Motif textuel qui décrit un ensemble de chaînes, utilisé pour rechercher ou valider du texte.
+variable:Nom associé à un emplacement mémoire qui contient une valeur.
+type:Nature d'une donnée (entier, chaîne, booléen...) qui détermine les opérations possibles.
+typage statique:Vérification des types à la compilation, comme en Java ou en C.
+typage dynamique:Vérification des types pendant l'exécution, comme en Python ou en JavaScript.
+fonction:Bloc de code nommé qui reçoit des paramètres et peut renvoyer un résultat.
+pointeur:Variable qui contient l'adresse mémoire d'une autre donnée.
+programmation orientée objet:Paradigme qui organise le programme en objets regroupant données et comportements.
+classe:Modèle qui définit les attributs et les méthodes communs à un ensemble d'objets.
+objet:Instance d'une classe, avec son propre état.
+méthode:Fonction définie dans une classe et appliquée à ses objets.
+encapsulation des données:Principe qui cache l'état interne d'un objet et n'expose que des méthodes contrôlées.
+héritage:Mécanisme par lequel une classe reprend les attributs et méthodes d'une autre classe.
+polymorphisme:Capacité d'un même appel à se comporter différemment selon le type réel de l'objet.
+interface:Contrat qui liste des méthodes qu'une classe s'engage à fournir.
+programmation fonctionnelle:Paradigme fondé sur des fonctions pures, sans effets de bord ni état modifiable.
+exception:Événement anormal pendant l'exécution, qui interrompt le flux normal et peut être intercepté.
+ramasse-miettes:Mécanisme qui libère automatiquement la mémoire des objets devenus inaccessibles (garbage collector).
+bibliothèque:Ensemble de fonctions et de classes réutilisables par d'autres programmes.
+framework:Cadre logiciel qui impose une structure et fournit des composants prêts à l'emploi.
+Python:Langage de programmation interprété, à typage dynamique, apprécié pour sa lisibilité.
+C:Langage de programmation compilé de bas niveau, proche du matériel, utilisé pour les systèmes.
+C++:Extension orientée objet du langage C, utilisée pour les applications performantes.
+JavaScript:Langage de programmation du Web, exécuté par les navigateurs et par Node.js.
+SQL:Langage de requête structuré pour créer, interroger et modifier des bases de données relationnelles.
+
+# --- Systèmes d'exploitation ---
+système d'exploitation:Logiciel qui gère le matériel et fournit des services aux programmes (Linux, Windows, macOS).
+noyau du système:Cœur du système d'exploitation, qui gère les processus, la mémoire et les périphériques.
+processus:Programme en cours d'exécution, avec son propre espace mémoire.
+ordonnancement:Choix, par le système, du processus ou du thread qui utilise le processeur à un instant donné.
+interblocage:Situation où plusieurs processus s'attendent mutuellement et restent bloqués indéfiniment (deadlock).
+section critique:Partie du code qui accède à une ressource partagée et ne doit être exécutée que par un thread à la fois.
+exclusion mutuelle:Garantie qu'un seul thread à la fois exécute une section critique.
+mutex:Verrou qui assure l'exclusion mutuelle entre threads.
+sémaphore:Compteur partagé qui contrôle l'accès d'un nombre limité de threads à une ressource.
+condition de course:Bug où le résultat dépend de l'ordre d'exécution imprévisible de plusieurs threads (race condition).
+mémoire virtuelle:Technique qui donne à chaque processus un grand espace d'adresses, en partie stocké sur disque.
+pagination:Découpage de la mémoire en pages de taille fixe pour gérer la mémoire virtuelle.
+appel système:Demande d'un programme au noyau pour un service, comme lire un fichier ou ouvrir un socket.
+système de fichiers:Organisation des fichiers et des dossiers sur un support de stockage.
+shell:Interpréteur de commandes qui permet à l'utilisateur de dialoguer avec le système.
+pilote:Logiciel qui permet au système d'exploitation de commander un périphérique.
+virtualisation:Exécution de plusieurs systèmes d'exploitation sur une même machine physique.
+conteneur:Environnement isolé et léger qui embarque une application et ses dépendances, comme avec Docker.
+
+# --- Architecture des ordinateurs ---
+processeur:Composant qui exécute les instructions des programmes (CPU).
+cœur:Unité d'exécution indépendante à l'intérieur d'un processeur.
+registre:Petite mémoire très rapide située dans le processeur.
+mémoire vive:Mémoire de travail volatile où sont chargés les programmes en cours d'exécution (RAM).
+mémoire cache:Petite mémoire rapide qui garde les données récemment utilisées pour accélérer l'accès.
+bit:Plus petite unité d'information, valant 0 ou 1.
+octet:Groupe de 8 bits.
+binaire:Système de numération en base 2, utilisé par les ordinateurs.
+hexadécimal:Système de numération en base 16, souvent utilisé pour écrire des adresses ou des octets.
+architecture de von Neumann:Modèle où programme et données partagent la même mémoire, lue par le processeur.
+jeu d'instructions:Ensemble des instructions machine qu'un processeur sait exécuter, comme x86 ou ARM.
+UTF-8:Encodage des caractères Unicode sur 1 à 4 octets, compatible avec l'ASCII.
+ASCII:Ancien codage de 128 caractères sur 7 bits.
+Unicode:Norme qui attribue un numéro unique à chaque caractère de toutes les écritures.
+
+# --- Bases de données ---
+base de données:Ensemble organisé de données stockées et interrogées par un système de gestion.
+SGBD:Système de gestion de base de données, logiciel qui stocke, interroge et protège les données.
+base de données relationnelle:Base où les données sont rangées dans des tables reliées par des clés.
+table:Ensemble de lignes (enregistrements) ayant les mêmes colonnes, dans une base relationnelle.
+clé primaire:Colonne ou groupe de colonnes qui identifie de façon unique chaque ligne d'une table.
+clé étrangère:Colonne qui fait référence à la clé primaire d'une autre table.
+jointure:Opération SQL qui combine les lignes de plusieurs tables selon une condition.
+normalisation des données:Organisation des tables pour éviter la redondance et les incohérences.
+index:Structure qui accélère la recherche des lignes d'une table, souvent un arbre B.
+ACID:Propriétés d'une transaction fiable : atomicité, cohérence, isolation et durabilité.
+NoSQL:Famille de bases de données non relationnelles (clé-valeur, documents, graphes, colonnes).
+
+# --- Génie logiciel ---
+génie logiciel:Discipline qui étudie les méthodes de conception, de réalisation et de maintenance des logiciels.
+cahier des charges:Document qui décrit les besoins et les contraintes d'un projet.
+UML:Langage graphique de modélisation des logiciels (diagrammes de classes, de séquence...).
+patron de conception:Solution réutilisable à un problème de conception courant, comme Singleton ou Observateur (design pattern).
+architecture logicielle:Organisation d'un logiciel en composants et relations entre eux.
+modularité:Découpage d'un logiciel en modules indépendants aux rôles bien définis.
+test unitaire:Test qui vérifie le bon fonctionnement d'une petite unité de code, comme une fonction.
+test d'intégration:Test qui vérifie que plusieurs modules fonctionnent correctement ensemble.
+test de charge:Test qui mesure le comportement d'un système soumis à de nombreuses requêtes simultanées.
+débogage:Recherche et correction des erreurs d'un programme.
+refactorisation:Amélioration de la structure du code sans changer son comportement.
+gestion de versions:Suivi des modifications successives du code, par exemple avec Git.
+Git:Logiciel de gestion de versions décentralisé.
+dépôt:Espace qui contient le code d'un projet et l'historique de ses versions.
+méthode agile:Approche de développement itérative, par petits incréments, en lien étroit avec le client.
+Scrum:Méthode agile organisée en sprints courts, avec des rôles et des réunions définis.
+intégration continue:Pratique qui compile et teste automatiquement le code à chaque modification.
+IDE:Environnement de développement intégré, qui réunit éditeur, compilateur et débogueur.
+
+# --- Sécurité informatique ---
+sécurité informatique:Ensemble des moyens qui protègent la confidentialité, l'intégrité et la disponibilité des systèmes.
+chiffrement:Transformation de données pour qu'elles ne soient lisibles que par les détenteurs de la clé.
+chiffrement symétrique:Chiffrement où la même clé sert à chiffrer et à déchiffrer, comme AES.
+chiffrement asymétrique:Chiffrement qui utilise une clé publique et une clé privée, comme RSA.
+signature numérique:Mécanisme qui prouve l'auteur d'un message et garantit qu'il n'a pas été modifié.
+certificat:Document numérique qui lie une clé publique à une identité, signé par une autorité de confiance.
+authentification:Vérification de l'identité d'un utilisateur ou d'une machine.
+autorisation:Contrôle des actions qu'un utilisateur authentifié a le droit d'effectuer.
+pare-feu:Dispositif qui filtre le trafic réseau selon des règles.
+logiciel malveillant:Programme conçu pour nuire, comme un virus, un ver ou un rançongiciel.
+hameçonnage:Technique qui trompe l'utilisateur pour lui voler des informations (phishing).
+injection SQL:Attaque qui insère du code SQL dans une saisie pour manipuler la base de données.
+déni de service:Attaque qui sature un service pour le rendre indisponible (DoS).
+
+# --- Web ---
+Web:Système de pages et de ressources reliées par des liens, accessibles via HTTP.
+URL:Adresse qui identifie une ressource sur le Web.
+HTML:Langage de balisage qui décrit la structure des pages Web.
+CSS:Langage qui décrit la présentation des pages Web (couleurs, mise en page, polices).
+front-end:Partie d'une application exécutée côté utilisateur, souvent dans le navigateur.
+back-end:Partie d'une application exécutée côté serveur (logique, données).
+cookie:Petit fichier stocké par le navigateur pour conserver des informations entre deux visites.
+WebSocket:Protocole qui ouvre une connexion bidirectionnelle permanente entre un navigateur et un serveur.
